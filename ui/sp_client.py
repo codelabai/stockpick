@@ -21,8 +21,15 @@ LOGIN_SCOPE = {"customer": "openid briefing:read chat:ask",
 STEP_UP = {"ops": "ops:admin", "compliance": "audit:read"}
 
 ss = st.session_state
-for k, v in {"token": None, "user": None, "oauth": None, "chat": [], "sel": None, "flash": None, "role_tab": "고객"}.items():
-    ss.setdefault(k, v)
+DEFAULTS = {"token": None, "user": None, "oauth": None, "chat": [], "sel": None, "flash": None, "role_tab": "고객"}
+
+
+def init_state() -> None:
+    """세션마다 기본값을 채운다. 이 모듈은 프로세스당 한 번만 import 되므로 import 시점이 아니라 매 실행마다 불러야 한다
+    (그렇지 않으면 두 번째 브라우저 세션부터 session_state 키가 없다)."""
+    for k, v in DEFAULTS.items():
+        if k not in ss:
+            ss[k] = list(v) if isinstance(v, list) else v
 
 
 def api(method: str, path: str, **kw) -> httpx.Response:

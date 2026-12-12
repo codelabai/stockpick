@@ -25,7 +25,7 @@ sys.path.append(str(Path(__file__).resolve().parent))   # 뒤에 붙여야 ui/ap
 st.set_page_config(page_title="STOCKPICK Morning · 한빛증권", page_icon=str(ROOT / "ui" / "assets" / "favicon.png"), layout="wide")
 st.markdown(f"<style>{(Path(__file__).parent / 'theme.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
-from sp_client import API, AS_URL, PARTNER_URL, api, do_login, get, logout, public, ss  # noqa: E402
+from sp_client import API, AS_URL, PARTNER_URL, api, do_login, get, init_state, logout, public, ss  # noqa: E402
 from sp_components import avatar, chg, edition, esc, kdate, mark_img, pill, spark, won  # noqa: E402
 
 
@@ -103,6 +103,8 @@ def boot_api() -> str:
 
 
 BOOT = boot_api()
+
+init_state()
 
 CUSTOMERS = [
     ("dawoon", "정다운", "적극투자형", "PB 김모란", "한빛반도체 · 누리배터리 · 가람소프트"),
