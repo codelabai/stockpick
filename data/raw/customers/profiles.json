@@ -1,0 +1,38 @@
+{
+  "C001": {
+    "name": "정다운",
+    "risk": "적극투자형",
+    "pb": "kim.pb",
+    "channel": "앱 푸시",
+    "phone": "010-3141-5926",
+    "email": "daun.jung@example.com",
+    "since": "2019-04-02"
+  },
+  "C002": {
+    "name": "강누리",
+    "risk": "안정추구형",
+    "pb": "kim.pb",
+    "channel": "카카오 알림톡",
+    "phone": "010-2718-2818",
+    "email": "nuri.kang@example.com",
+    "since": "2016-09-21"
+  },
+  "C003": {
+    "name": "윤재희",
+    "risk": "위험중립형",
+    "pb": "hong.pb",
+    "channel": "이메일",
+    "phone": "010-1618-0339",
+    "email": "jaehee.yoon@example.com",
+    "since": "2021-01-11"
+  },
+  "C004": {
+    "name": "서하늘",
+    "risk": "공격투자형",
+    "pb": "hong.pb",
+    "channel": "앱 푸시",
+    "phone": "010-5772-1566",
+    "email": "haneul.seo@example.com",
+    "since": "2023-07-30"
+  }
+}

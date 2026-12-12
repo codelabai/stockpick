@@ -1,0 +1,247 @@
+{
+  "company": "한빛증권",
+  "service": "STOCKPICK Morning",
+  "anchor": "2027-06-15",
+  "last_trading_day": "2027-06-14",
+  "stocks": {
+    "900010": {
+      "name": "한빛반도체",
+      "sector": "반도체",
+      "volatility": "보통"
+    },
+    "900020": {
+      "name": "누리배터리",
+      "sector": "2차전지",
+      "volatility": "높음"
+    },
+    "900030": {
+      "name": "솔빛바이오",
+      "sector": "바이오",
+      "volatility": "매우높음"
+    },
+    "900040": {
+      "name": "다온모빌리티",
+      "sector": "모빌리티",
+      "volatility": "보통"
+    },
+    "900050": {
+      "name": "온새미로푸드",
+      "sector": "음식료",
+      "volatility": "낮음"
+    },
+    "900060": {
+      "name": "가람소프트",
+      "sector": "IT서비스",
+      "volatility": "보통"
+    },
+    "900070": {
+      "name": "한결건설",
+      "sector": "건설",
+      "volatility": "보통"
+    }
+  },
+  "documents": [
+    {
+      "doc_id": "RPT-HANBIT",
+      "title": "한빛반도체 기업분석 — HBM 증설",
+      "category": "리서치",
+      "class": "public",
+      "date": "2027-06-03",
+      "path": "raw/research/hanbit_semi.md",
+      "tickers": [
+        "900010"
+      ],
+      "source": "한빛증권 리서치센터",
+      "rating": "매수",
+      "target": 128000
+    },
+    {
+      "doc_id": "RPT-NURI",
+      "title": "2차전지 산업분석 — 누리배터리",
+      "category": "리서치",
+      "class": "public",
+      "date": "2027-05-26",
+      "path": "raw/research/nuri_battery.md",
+      "tickers": [
+        "900020"
+      ],
+      "source": "한빛증권 리서치센터",
+      "rating": "중립",
+      "target": 300000
+    },
+    {
+      "doc_id": "RPT-SOLBIT",
+      "title": "솔빛바이오 — 임상 3상 결과 발표를 앞두고",
+      "category": "리서치",
+      "class": "public",
+      "date": "2027-05-05",
+      "path": "raw/research/solbit_bio.md",
+      "tickers": [
+        "900030"
+      ],
+      "source": "한빛증권 리서치센터",
+      "rating": "Not Rated"
+    },
+    {
+      "doc_id": "RPT-SOLBIT-DRAFT",
+      "title": "[발간 전 초안] 솔빛바이오 임상 3상",
+      "category": "리서치(초안)",
+      "class": "restricted",
+      "date": "2027-06-13",
+      "path": "raw/research/solbit_bio_draft.md",
+      "tickers": [
+        "900030"
+      ],
+      "source": "한빛증권 리서치센터"
+    },
+    {
+      "doc_id": "RPT-DAON",
+      "title": "다온모빌리티 — 자율주행 셔틀",
+      "category": "리서치",
+      "class": "public",
+      "date": "2027-06-06",
+      "path": "raw/research/daon_mobility.md",
+      "tickers": [
+        "900040"
+      ],
+      "source": "한빛증권 리서치센터",
+      "rating": "매수",
+      "target": 46000
+    },
+    {
+      "doc_id": "RPT-ONSAEMIRO",
+      "title": "온새미로푸드 — 원가 안정과 배당",
+      "category": "리서치",
+      "class": "public",
+      "date": "2027-05-21",
+      "path": "raw/research/onsaemiro_food.md",
+      "tickers": [
+        "900050"
+      ],
+      "source": "한빛증권 리서치센터",
+      "rating": "매수",
+      "target": 56000
+    },
+    {
+      "doc_id": "RPT-GARAM",
+      "title": "가람소프트 — 클라우드 전환 수요",
+      "category": "리서치",
+      "class": "public",
+      "date": "2027-06-08",
+      "path": "raw/research/garam_soft.md",
+      "tickers": [
+        "900060"
+      ],
+      "source": "한빛증권 리서치센터",
+      "rating": "매수",
+      "target": 33000
+    },
+    {
+      "doc_id": "RPT-HANGYEOL",
+      "title": "한결건설 — 수주잔고",
+      "category": "리서치",
+      "class": "public",
+      "date": "2027-05-31",
+      "path": "raw/research/hangyeol_const.md",
+      "tickers": [
+        "900070"
+      ],
+      "source": "한빛증권 리서치센터",
+      "rating": "중립",
+      "target": 17000
+    },
+    {
+      "doc_id": "RPT-WEEKLY",
+      "title": "주간 시장 전략",
+      "category": "리서치",
+      "class": "public",
+      "date": "2027-06-12",
+      "path": "raw/research/weekly_strategy.md",
+      "tickers": [],
+      "source": "한빛증권 리서치센터"
+    },
+    {
+      "doc_id": "RPT-HANBIT-ANNUAL",
+      "title": "한빛반도체 2024 사업보고서(스캔)",
+      "category": "공시",
+      "class": "public",
+      "date": "2025-03-28",
+      "path": "raw/research/hanbit_annual_2024.scan",
+      "tickers": [
+        "900010"
+      ],
+      "source": "한빛반도체"
+    },
+    {
+      "doc_id": "DIS-RECENT",
+      "title": "최근 공시 요약",
+      "category": "공시",
+      "class": "public",
+      "date": "2027-06-14",
+      "path": "raw/disclosures/disclosures.xlsx",
+      "tickers": [
+        "900010",
+        "900020",
+        "900030",
+        "900040",
+        "900050",
+        "900060",
+        "900070"
+      ],
+      "source": "전자공시"
+    },
+    {
+      "doc_id": "CMP-SOLICIT",
+      "title": "투자권유 준칙",
+      "category": "준법",
+      "class": "internal",
+      "date": "2027-01-01",
+      "path": "raw/compliance/solicitation_rules.html",
+      "tickers": [],
+      "source": "준법감시팀"
+    },
+    {
+      "doc_id": "CMP-WALL",
+      "title": "정보교류차단 규정",
+      "category": "준법",
+      "class": "internal",
+      "date": "2027-01-01",
+      "path": "raw/compliance/chinese_wall.html",
+      "tickers": [],
+      "source": "준법감시팀"
+    },
+    {
+      "doc_id": "CMP-CONTROL",
+      "title": "내부통제기준",
+      "category": "준법",
+      "class": "internal",
+      "date": "2027-01-01",
+      "path": "raw/compliance/internal_control.hwpx",
+      "tickers": [],
+      "source": "준법감시팀"
+    },
+    {
+      "doc_id": "CMP-BRIEFING",
+      "title": "고객 아침 브리핑 작성·발송 기준",
+      "category": "준법",
+      "class": "internal",
+      "date": "2027-05-01",
+      "path": "raw/compliance/briefing_policy.md",
+      "tickers": [],
+      "source": "준법감시팀"
+    },
+    {
+      "doc_id": "PB-MEMO",
+      "title": "PB센터 고객 상담 메모",
+      "category": "상담메모",
+      "class": "internal",
+      "date": "2027-06-10",
+      "path": "raw/customers/pb_memo.md",
+      "tickers": [
+        "900010",
+        "900030"
+      ],
+      "source": "강남PB센터"
+    }
+  ]
+}

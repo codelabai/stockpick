@@ -1,0 +1,36 @@
+# docker compose up --build  →  UI http://localhost:8501 , API http://localhost:8040/docs  (미검증: 작성 PC에 Docker 없음)
+x-common: &common
+  build: .
+  environment:
+    AS_URL: http://auth:8041
+    PARTNER_URL: http://partner:8042
+    API_URL: http://api:8040
+  volumes:
+    - state:/app/data/state          # 체크포인트·실행 원장·발송함 — 재시작해도 승인 대기가 남는다
+
+services:
+  auth:
+    <<: *common
+    command: ["uvicorn", "app.security.aserver:app", "--host", "0.0.0.0", "--port", "8041"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8041/health')"], interval: 5s, retries: 20 }
+
+  partner:
+    <<: *common
+    command: ["uvicorn", "app.a2a.partner:app", "--host", "0.0.0.0", "--port", "8042"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8042/health')"], interval: 5s, retries: 20 }
+
+  api:
+    <<: *common
+    ports: ["8040:8040"]
+    depends_on: { auth: { condition: service_healthy }, partner: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8040/health')"], interval: 5s, retries: 30 }
+
+  ui:
+    <<: *common
+    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    environment: { API_URL: "http://api:8040", AS_URL: "http://auth:8041", PARTNER_URL: "http://partner:8042", STOCK_NO_SPAWN: "1" }
+    ports: ["8501:8501"]
+    depends_on: { api: { condition: service_healthy } }
+
+volumes:
+  state: {}

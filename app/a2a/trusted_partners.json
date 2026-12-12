@@ -1,0 +1,12 @@
+{
+  "globalinsight-2027": {
+    "partner": "글로벌인사이트 리서치",
+    "public_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIRYKXAnFK4tWUizxfrfAoBIwAGSn\nGeAgr83LvsZb5v2SHOChSYCxW1582AwRdlOq4geYjZhirumdLNFR/Eo4Ew==\n-----END PUBLIC KEY-----\n",
+    "onboarded": "2027-05-20",
+    "contract": "GI-HANBIT-2027-01",
+    "allowed_skills": [
+      "sector_outlook"
+    ],
+    "data_shared": "업종명·기준일만(고객 정보 전달 금지)"
+  }
+}

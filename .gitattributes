@@ -1,0 +1,7 @@
+*.scan -text
+*.hwpx binary
+*.xlsx binary
+*.csv text eol=lf
+*.jsonl text eol=lf
+data/manifest.json -text
+data/raw/** -text
