@@ -13,7 +13,7 @@
 > 모아 브리핑 초안을 쓰고 **critic 이 근거·숫자·준법·정보교류차단을 검증**합니다. **담당 PB(필요하면 준법감시인까지)가 승인한 브리핑만** 고객 앱·알림톡으로 나갑니다.
 > RAG 프로젝트 **stockpick-rag**(직원용 리서치 챗봇)를 전사 멀티에이전트로 확장한 LG CNS AI캠퍼스 「MCP 기반 Agentic AI」 최종 프로젝트 예시(0조).
 
-**라이브**: https://stockpick.streamlit.app · **포트폴리오**: https://codelabai.github.io/stockpick/ · 모든 회사·인물·시세·뉴스는 교육용 가상 데이터입니다.
+**라이브**: https://stockpick-m.streamlit.app · **포트폴리오**: https://codelabai.github.io/stockpick/ · 모든 회사·인물·시세·뉴스는 교육용 가상 데이터입니다.
 
 ## 목차
 1. [프로젝트 개요](#1-프로젝트-개요) · 2. [데모](#2-데모) · 3. [팀 구성과 역할](#3-팀-구성과-역할) · 4. [기술 스택](#4-기술-스택)
