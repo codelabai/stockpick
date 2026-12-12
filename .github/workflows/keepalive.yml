@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      APP_URL: ${{ vars.STREAMLIT_APP_URL || 'https://stockpick.streamlit.app' }}
+      APP_URL: ${{ vars.STREAMLIT_APP_URL || 'https://stockpick-m.streamlit.app' }}
     steps:
       - uses: actions/setup-node@v4
         with:
