@@ -431,6 +431,9 @@ def after_review(s: S) -> str:
     return {"edit": "apply_edit", "revise": "request_revision"}.get(a, "archive")
 
 
+EDIT_REF_RE = re.compile(r"\s*\[([A-Z]{2,}[\w\-#]*)\]")   # 문장에 박힌 근거 번호 — PB 가 고치면 refs 도 다시 읽는다
+
+
 @node("apply_edit")
 def apply_edit(s: S) -> dict:
     d = json.loads(json.dumps(s["draft"]))
@@ -438,9 +441,12 @@ def apply_edit(s: S) -> dict:
     if ed.get("headline"):
         d["headline"] = ed["headline"]
     lines = dict(iter_lines(d))
+    refs = s.get("refs", {})
     for k, v in (ed.get("lines") or {}).items():
         if k in lines:
             lines[k]["text"] = v
+            lines[k]["refs"] = EDIT_REF_RE.findall(v)          # 지워진 번호는 refs 에서도 빠져야 critic 의 REF_MISSING 이 건다
+            lines[k]["external"] = any((refs.get(r) or {}).get("external") for r in lines[k]["refs"])
     d["edited_by"] = s["pb_decision"].get("by", "")
     return {"draft": d, "content_hash": content_hash(d), "history": [{"stage": "edit", "text": f"PB 직접 수정 {len(ed.get('lines') or {})}줄"}]}
 

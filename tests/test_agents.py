@@ -83,6 +83,18 @@ def test_edit_rechecks_and_returns_to_pb(who):
     assert v["status"] == "rejected"
 
 
+def test_edit_stripped_ref_triggers_ref_missing(who):
+    """PB 수정으로 근거 번호를 지우면 refs 도 다시 읽어 REF_MISSING 이 걸린다(번호 변조는 NUM_MISMATCH)."""
+    import re
+    hong, ht = who("hong.pb")
+    v = runner.start("C003", hong, ht)
+    key = next(k for k, l in bf.iter_lines(v["draft"]) if l["kind"] == "price" and l["refs"])
+    stripped = re.sub(r"\s*\[[A-Z]{2,}[\w\-#]*\]", "", dict(bf.iter_lines(v["draft"]))[key]["text"])
+    v = runner.resume(v["run_id"], {"action": "edit", "edits": {"lines": {key: stripped}}}, hong, ht)
+    assert any(i["code"] == "REF_MISSING" and i["where"] == key for i in v["issues"])
+    assert not dict(bf.iter_lines(v["draft"]))[key]["refs"]                      # 지워진 번호는 refs 에도 남지 않는다
+
+
 def test_revise_request_reruns_writer(who):
     hong, ht = who("hong.pb")
     v = runner.start("C003", hong, ht)

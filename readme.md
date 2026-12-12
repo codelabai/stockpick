@@ -52,7 +52,7 @@
 | 시뮬레이션 (Day084) | 224건 통과율 1.0 · 거부해야 할 질문 거부율 1.0 |
 | 보안 | OWASP LLM Top 10 시나리오 10/10 · 인가 실패 시험 13/13 · 유출 0건 |
 | **Release Gate 8종** | **전부 통과** — 비용 $0.0031/건 · 생성 p95 1.58초 · 회귀 0.0 · 산출물 8/8 |
-| 테스트 | pytest **60개** 통과 |
+| 테스트 | pytest **61개** 통과 |
 
 ---
 
@@ -94,7 +94,7 @@
 | **이오리** | 데이터 엔지니어 | Knowledge Lake | 3층 파이프라인(raw→clean→index)·문단 분류·마스킹·OCR 손상 제외, 상대 날짜 데이터 생성기 | `app/lake/` `data/make_data.py` |
 | **박미금** | 검색·보안 엔지니어 | Gateway·권한 | MCP Gateway(신원 주입·관계·승인 해시·출력 정화·Attestation·Poisoning), 정보교류차단 | `app/gateway/` `app/domain.py` |
 | **홍기흥** | 백엔드 엔지니어 | MCP·A2A·인증 | MCP 서버 5종, A2A 클라이언트·제휴사 에이전트(서명·협상·SSE·웹훅·서킷), OAuth+OBO 토큰 교환, API | `app/mcp/` `app/a2a/` `app/security/` `app/main.py` |
-| **최강남** | 프론트엔드 · QA | 화면·평가·운영 | 고객 앱·PB 워크스테이션·운영 콘솔, 관측(실행 트리+OTel)·FinOps, 평가 하네스·Release Gate, pytest 60개 | `ui/` `app/ops/` `eval/` `tests/` |
+| **최강남** | 프론트엔드 · QA | 화면·평가·운영 | 고객 앱·PB 워크스테이션·운영 콘솔, 관측(실행 트리+OTel)·FinOps, 평가 하네스·Release Gate, pytest 61개 | `ui/` `app/ops/` `eval/` `tests/` |
 
 ---
 
@@ -219,7 +219,7 @@ flowchart LR
 ## 9. 테스트 방법과 결과
 
 ```bat
-.venv\Scripts\python -m pytest -q        :: 60 passed (약 15초)
+.venv\Scripts\python -m pytest -q        :: 61 passed (약 15초)
 .venv\Scripts\python -m eval.run_eval    :: 골든셋·채점·Ragas·시뮬레이션·보안·Release Gate (약 6초) → eval/report.md
 ```
 
@@ -328,7 +328,7 @@ stockpick/
 │  └─ main.py     리소스 API · 스케줄러                                                              (홍기흥)
 ├─ data/          make_data.py(상대 날짜 생성기) · raw/ · manifest.json · static/                   (이오리)
 ├─ eval/          run_eval · harness · ragas_lite · golden_briefing/chat · calibration · baseline (최강남 · 김모란)
-├─ tests/         60개                                                                               (최강남)
+├─ tests/         61개                                                                               (최강남)
 ├─ ui/            app(로그인·고객 앱) · sp_staff(PB·준법·운영) · sp_components · sp_client · theme.css (최강남)
 └─ docs/          00~06 · governance/(산출물 8종) · images
 ```
