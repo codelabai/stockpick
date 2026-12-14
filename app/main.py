@@ -144,15 +144,21 @@ def _run_error(e) -> HTTPException:
 
 
 # ---------------------------------------------------------------- 공개
+def _boot_build() -> str:
+    try:
+        from .buildsig import code_hash
+        return code_hash()
+    except Exception:
+        return ""
+
+
+BUILD = _boot_build()  # 기동 시점의 코드 해시 — 요청마다 계산하면 옛 프로세스도 새 해시를 보고해 화면이 좀비 서버를 채택한다
+
+
 @app.get("/health")
 def health():
     from .agents.llm import LLM
-    try:
-        from .buildsig import code_hash
-        build = code_hash()
-    except Exception:
-        build = ""
-    return {"status": "ok" if state.ready else "starting", "build": build, "model": LLM.name, "today": settings.today.isoformat(),
+    return {"status": "ok" if state.ready else "starting", "build": BUILD, "model": LLM.name, "today": settings.today.isoformat(),
             "boot_ms": state.boot_ms, "scheduler": settings.morning_batch if settings.scheduler_on else "off"}
 
 
@@ -164,11 +170,13 @@ def prm():
 
 @app.get("/public/overview")
 def public_overview():
-    """로그인 화면용 공개 지표(내용 없음): 서비스 규모와 품질 게이트 결과."""
+    """로그인 화면용 공개 지표(고객 정보 없음): 서비스 규모·품질 게이트 결과·시세 전광판(지수와 종목의 전일 종가 — 공개 시장 정보)."""
     rep = _report()
+    from .mcp.servers import quote
+    tape = [{k: q[k] for k in ("name", "close", "change_pct")} for q in (quote(c) for c in ["KOSPI", *stocks()])]
     return {"today": settings.today.isoformat(), "customers": len(customers()), "stocks": len(stocks()),
             "gate": rep.get("release", {}).get("release"), "golden": rep.get("golden", {}).get("pass_rate"),
-            "agents": 7, "mcp_servers": 5}
+            "agents": 7, "mcp_servers": 5, "tape": tape}
 
 
 # ---------------------------------------------------------------- 공통

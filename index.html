@@ -1,178 +1,264 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STOCKPICK Morning — 고객 아침 브리핑 멀티에이전트 플랫폼 | 0조 포트폴리오</title>
+<title>STOCKPICK Morning — 고객 아침 브리핑 멀티에이전트 | 0조 포트폴리오</title>
 <meta name="description" content="LangGraph 멀티에이전트 + MCP Gateway + A2A 제휴사 + HITL 2단계 승인. 에이전트가 쓰고 critic 이 검증하고 PB가 승인한 브리핑만 고객에게. 골든셋 25/25, Release Gate 8/8, pytest 61개.">
 <link rel="icon" type="image/png" href="ui/assets/favicon.png">
 <link rel="icon" type="image/svg+xml" href="ui/assets/mark.svg">
 <link rel="apple-touch-icon" href="ui/assets/apple-touch-icon.png">
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<!-- 글꼴: Pretendard(눈누) · Noto Serif KR·Playfair Display·JetBrains Mono(구글) / 아이콘: Font Awesome Free / 사진: Unsplash / 스타일: Tailwind CSS -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Playfair+Display:ital,wght@1,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { navy: { DEFAULT: "#0b1730", 2: "#13244a", 3: "#1d3463", deep: "#070f22" }, ink: { DEFAULT: "#121a2b", 2: "#334058" }, sub: "#5b6782", muted: "#8d97ad",
+      line: "#e3e7ef", paper: "#f5f6f9", ivory: "#fbf9f4", gold: { DEFAULT: "#e8a317", dark: "#a86f04", soft: "#fdf3dc", light: "#f2b33d" },
+      dawn: { DEFAULT: "#ff7a45", soft: "#fff0e8" }, up: { DEFAULT: "#e5384b", soft: "#fdeaec" }, down: { DEFAULT: "#2f6fec", soft: "#e8effd" },
+      ok: { DEFAULT: "#12a67a", soft: "#e2f6ef" }, violet: { DEFAULT: "#7c4dcc", soft: "#f1ebfb" }, warn: { DEFAULT: "#e08a00", soft: "#fff4dd" } },
+    fontFamily: { sans: ['"Pretendard Variable"', "system-ui", "sans-serif"], serif: ['"Noto Serif KR"', "serif"], mast: ['"Playfair Display"', "serif"],
+      mono: ['"JetBrains Mono"', "monospace"] },
+    boxShadow: { soft: "0 2px 14px rgba(11,23,48,.06)", lift: "0 24px 54px -20px rgba(11,23,48,.45)" },
+  } }
+};
+</script>
 <style>
-:root{--ink:#101828;--ink2:#344054;--sub:#667085;--line:#EAE5DC;--paper:#F6F3EE;--warm:#FFF8F1;--navy:#0F1B2D;--navy2:#16263D;
-  --coral:#FF5A36;--coral2:#E8452A;--coral-soft:#FFEDE6;--amber:#FFB020;--up:#E5383B;--down:#1D63ED;--green:#12B76A;--green-soft:#E7F8EF;--violet:#7A5AF8;--violet-soft:#F0ECFE;--serif:"Noto Serif KR",serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);line-height:1.65}
-a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-nav{position:sticky;top:0;z-index:20;background:rgba(15,27,45,.96);backdrop-filter:blur(8px)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:900;font-size:19px;letter-spacing:-.02em}
-nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:13.5px;font-weight:700}nav ul a{text-decoration:none;color:#D0D5DD}nav ul a:hover{color:#fff}
-@media(max-width:900px){nav ul{display:none}}
-.hero{background:radial-gradient(110% 90% at 90% 110%,#FF7A45 0%,#E8452A 16%,#3A1F2E 42%,var(--navy) 70%);color:#fff;padding:64px 0 54px}
-.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center}
-.k{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--coral2);text-transform:uppercase;margin-bottom:6px}
-.hero .k{color:#FFB59E}
-.hero h1{font-family:var(--serif);font-size:46px;line-height:1.22;letter-spacing:-.03em;margin:8px 0 16px;font-weight:900}.hero h1 em{font-style:normal;color:#FFB59E}
-.hero p{color:#E4E7EC;font-size:16.5px;max-width:560px}
-.btns{display:flex;gap:10px;margin:24px 0}.btn{text-decoration:none;font-weight:800;padding:12px 20px;border-radius:12px;font-size:15px;border:1.5px solid rgba(255,255,255,.5);color:#fff}
-.btn.p{background:var(--coral);border-color:var(--coral)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
-.stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px 14px}
-.stats b{display:block;font-size:24px;font-weight:900}.stats small{color:#D0D5DD;font-size:12px}
-.shot{width:100%;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.45);display:block;border:1px solid rgba(255,255,255,.2)}
-section{padding:70px 0}
-h2{font-size:32px;line-height:1.28;margin:0 0 12px;letter-spacing:-.035em;font-weight:900}h2 em{font-style:normal;color:var(--coral2)}
-.lead{color:var(--sub);font-size:16px;max-width:820px;margin:0 0 28px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
-.card h3{margin:8px 0 6px;font-size:17px}.card p{margin:0;color:var(--sub);font-size:14.5px}
-.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--coral-soft);color:var(--coral2)}
-.tag.v{background:var(--violet-soft);color:#5925DC}.tag.g{background:var(--green-soft);color:#067647}.tag.n{background:var(--navy);color:#fff}
-.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 22px}
-.flow span{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px}
-.flow span.h{background:var(--coral-soft);border-color:#FFC9B5;color:var(--coral2)}.flow span.a{background:var(--green-soft);border-color:#ABEFC6;color:#067647}
-.flow i{color:var(--sub);font-style:normal}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
-th{text-align:left;font-size:12px;color:var(--sub);background:#FCFCFD;padding:9px 12px;border-bottom:1px solid var(--line)}
-td{padding:9px 12px;border-bottom:1px solid #F2F4F7;vertical-align:top}tr:last-child td{border:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
-.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.gal figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.gal img{width:100%;display:block;border-bottom:1px solid var(--line)}.gal figcaption{padding:9px 14px;font-size:13.5px;color:var(--sub)}
-.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.gate{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);border-radius:14px;padding:12px}
-.gate small{color:var(--sub);font-weight:800;font-size:12px}.gate b{display:block;font-size:20px;margin-top:2px}
-.team{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.team div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
-.team b{display:block}.team small{color:var(--sub);font-size:12.5px;line-height:1.55;display:block;margin-top:4px}
-.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;margin-bottom:8px}
-.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-footer{background:var(--navy);color:#98A2B3;padding:26px 0;font-size:13px}
-@media(max-width:900px){.hero-grid,.two{grid-template-columns:1fr}.cards,.gal{grid-template-columns:1fr}.team{grid-template-columns:repeat(2,1fr)}.gates{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:34px}}
+body{word-break:keep-all}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#a86f04}
+.tape{display:flex;align-items:center;height:34px;background:#070f22;overflow:hidden;font-family:"JetBrains Mono",monospace}
+.tape .lbl{flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 14px;background:#e8a317;color:#0b1730;font-size:.68rem;font-weight:800;letter-spacing:.08em}
+.tape .track{display:inline-flex;white-space:nowrap;animation:tape 40s linear infinite}
+.tape .tk{padding:0 20px;font-size:.76rem;color:#dbe2f0;border-right:1px solid rgba(255,255,255,.08)}
+.tape .tk b{color:#fff;font-family:"Pretendard Variable",sans-serif;margin-right:8px}.tape .up{color:#ff6b7a}.tape .dn{color:#6fa0ff}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.press{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:22px;overflow:hidden;background:#13244a}
+.press div{padding:20px 16px 22px;border-right:1px dashed rgba(232,163,23,.35);position:relative}
+.press div:last-child{border-right:0}
+.press div::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#e8a317,#ff7a45)}
+.press i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);color:#fff;margin:6px 0 8px}
+.press span{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;letter-spacing:.14em;color:#e8a317}
+.press b{display:block;color:#fff}.press small{color:rgba(255,255,255,.58);font-size:.74rem;line-height:1.45}
+@media(max-width:1024px){.press{grid-template-columns:repeat(2,minmax(0,1fr))}.press div{border-bottom:1px dashed rgba(232,163,23,.3)}}
+.tbl th{font-size:.72rem;color:#5b6782;text-align:left;padding:.6rem .8rem;background:#f5f6f9;border-bottom:1px solid #e3e7ef;white-space:nowrap}
+.tbl td{padding:.6rem .8rem;border-bottom:1px solid #f5f6f9;font-size:.86rem;vertical-align:top}
+.gal figure{cursor:zoom-in}.gal img{border-radius:16px;border:1px solid #e3e7ef;box-shadow:0 24px 50px -24px rgba(11,23,48,.45);display:block;width:100%}
+#lb{position:fixed;inset:0;background:rgba(7,15,34,.88);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:100%;border-radius:12px}
 </style>
 </head>
-<body>
-<nav><div class="wrap">
-  <a class="logo" href="#"><img src="ui/assets/mark.svg" width="32" height="32" alt="" style="border-radius:9px">STOCKPICK Morning</a>
-  <ul><li><a href="#problem">문제</a></li><li><a href="#agents">에이전트</a></li><li><a href="#hitl">사람 승인</a></li><li><a href="#mcp">MCP·A2A</a></li>
-  <li><a href="#quality">품질</a></li><li><a href="#gallery">화면</a></li><li><a href="#team">팀</a></li></ul>
-</div></nav>
+<body class="bg-paper font-sans text-ink antialiased">
 
-<header class="hero"><div class="wrap hero-grid">
+<header class="sticky top-0 z-50">
+  <div class="tape"><span class="lbl"><i class="fa-solid fa-tower-broadcast"></i> MARKET · 연출</span><div class="flex-1 overflow-hidden"><div class="track">
+    <span class="tk"><b>코스피</b>2,706.48 <em class="up not-italic">▲ 0.80%</em></span><span class="tk"><b>한빛반도체</b>119,150 <em class="up not-italic">▲ 6.38%</em></span>
+    <span class="tk"><b>누리배터리</b>277,150 <em class="dn not-italic">▼ 3.09%</em></span><span class="tk"><b>솔빛바이오</b>49,000 <em class="dn not-italic">▼ 9.76%</em></span>
+    <span class="tk"><b>다온모빌리티</b>39,100 <em class="up not-italic">▲ 1.16%</em></span><span class="tk"><b>한결건설</b>16,600 <em class="up not-italic">▲ 5.06%</em></span>
+    <span class="tk"><b>코스피</b>2,706.48 <em class="up not-italic">▲ 0.80%</em></span><span class="tk"><b>한빛반도체</b>119,150 <em class="up not-italic">▲ 6.38%</em></span>
+    <span class="tk"><b>누리배터리</b>277,150 <em class="dn not-italic">▼ 3.09%</em></span><span class="tk"><b>솔빛바이오</b>49,000 <em class="dn not-italic">▼ 9.76%</em></span>
+    <span class="tk"><b>다온모빌리티</b>39,100 <em class="up not-italic">▲ 1.16%</em></span><span class="tk"><b>한결건설</b>16,600 <em class="up not-italic">▲ 5.06%</em></span>
+  </div></div></div>
+  <div class="border-b border-white/10 bg-navy/95 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+      <a href="#" class="flex items-center gap-2.5"><img src="ui/assets/mark.svg" alt="" width="34" height="34" class="rounded-lg">
+        <span class="font-mast text-xl italic text-white">STOCKPICK <span class="text-gold">Morning</span></span></a>
+      <nav class="hidden items-center gap-6 text-sm font-bold text-white/70 md:flex">
+        <a href="#problem" class="hover:text-gold">문제</a><a href="#workflow" class="hover:text-gold">에이전트</a><a href="#hitl" class="hover:text-gold">사람 승인</a>
+        <a href="#mcp" class="hover:text-gold">MCP·A2A</a><a href="#quality" class="hover:text-gold">품질</a><a href="#screens" class="hover:text-gold">화면</a><a href="#team" class="hover:text-gold">팀</a></nav>
+      <a href="https://stockpick-m.streamlit.app" class="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-sm font-extrabold text-navy hover:bg-gold-light"><i class="fa-solid fa-play"></i>라이브</a>
+    </div>
+  </div>
+</header>
+
+<!-- 히어로 -->
+<section class="relative overflow-hidden bg-navy">
+  <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1800&h=1000&q=75" alt="아침 햇살을 받는 도심 빌딩 숲" class="absolute inset-0 h-full w-full object-cover opacity-50">
+  <div class="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy/85 to-navy/30"></div>
+  <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 lg:grid-cols-[1.1fr_.9fr] md:py-28">
+    <div>
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white ring-1 ring-inset ring-white/20"><i class="fa-solid fa-graduation-cap"></i>최종 프로젝트 · 전사 멀티에이전트 · 0조 예시</span>
+      <h1 class="mt-6 font-serif text-4xl font-black leading-tight text-white md:text-6xl">매일 아침, 내 종목 조간.<br><span class="text-gold">AI가 쓰고</span> 담당 PB가 확인합니다.</h1>
+      <p class="mt-6 max-w-2xl leading-relaxed text-white/75">가상 증권사 <b class="text-white">한빛증권</b>의 고객용 서비스. 여러 에이전트가 시세·뉴스·사내 리서치·제휴사 전망을 모아 초안을 쓰고, critic 이 근거·숫자·준법을 검증하고,
+        <b class="text-white">담당 PB가 승인한 브리핑만</b> 고객 앱과 알림톡으로 나갑니다. RAG 프로젝트 stockpick-rag 를 확장했습니다.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="https://stockpick-m.streamlit.app" class="inline-flex items-center gap-2 rounded-2xl bg-gold px-6 py-3.5 font-extrabold text-navy shadow-lift hover:bg-gold-light"><i class="fa-solid fa-mobile-screen"></i>라이브 데모 열기</a>
+        <a href="https://github.com/codelabai/stockpick" class="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-6 py-3.5 font-extrabold text-white hover:border-gold"><i class="fa-brands fa-github"></i>GitHub 저장소</a>
+      </div>
+      <div class="mt-10 grid max-w-2xl grid-cols-2 gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
+        <div><b class="block font-mono text-3xl text-white">25/25</b><span class="text-xs text-white/55">골든셋</span></div>
+        <div><b class="block font-mono text-3xl text-gold">8/8</b><span class="text-xs text-white/55">Release Gate</span></div>
+        <div><b class="block font-mono text-3xl text-white">7+1</b><span class="text-xs text-white/55">에이전트 + A2A 제휴사</span></div>
+        <div><b class="block font-mono text-3xl text-white">61</b><span class="text-xs text-white/55">pytest</span></div>
+      </div>
+    </div>
+    <div class="hidden rounded-[22px] bg-ivory p-5 shadow-lift lg:block">
+      <div class="flex items-end justify-between border-b-4 border-double border-ink pb-2"><span class="font-mast text-xl italic text-ink">STOCKPICK <span class="text-gold-dark">Morning</span></span><span class="text-[11px] font-bold text-sub">정다운님 전용판</span></div>
+      <h3 class="mt-3 font-serif text-xl font-black leading-snug text-ink">한빛반도체 +6.4% · 외국인, 반도체 대형주 사흘 연속 순매수</h3>
+      <div class="mt-2 flex gap-1.5"><span class="rounded-full bg-violet-soft px-2 py-0.5 text-[11px] font-bold text-violet"><i class="fa-solid fa-robot"></i> AI 작성</span><span class="rounded-full bg-ok-soft px-2 py-0.5 text-[11px] font-bold text-ok"><i class="fa-solid fa-user-check"></i> 김모란 PB 확인</span></div>
+      <div class="mt-3 rounded-xl border-l-4 border-gold bg-white p-3 text-sm leading-relaxed text-ink-2">보유 3종목 평가금액은 직전 거래일보다 +2.15% <span class="rounded bg-down-soft px-1 font-mono text-[11px] text-down">1</span><br>외국인, 반도체 대형주 사흘 연속 순매수 <span class="rounded bg-violet-soft px-1 font-mono text-[11px] text-violet">2</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 제작 라인 -->
+<section class="bg-navy px-5 pb-16 pt-6">
+  <div class="mx-auto max-w-6xl">
+    <span class="eyebrow !text-gold"><i class="fa-solid fa-newspaper"></i>The morning press</span>
+    <h2 class="mt-2 font-serif text-3xl font-black text-white">조간 한 부가 만들어지는 일곱 단계</h2>
+    <div class="press mt-6">
+      <div><span>01</span><i class="fa-solid fa-clock"></i><b>07:00 배치</b><small>서비스 토큰 → OBO 위임</small></div>
+      <div><span>02</span><i class="fa-solid fa-magnifying-glass-chart"></i><b>취재</b><small>analyst·scout·macro·partner 병렬</small></div>
+      <div><span>03</span><i class="fa-solid fa-pen-nib"></i><b>작성</b><small>writer — 문장마다 근거 번호</small></div>
+      <div><span>04</span><i class="fa-solid fa-spell-check"></i><b>교열</b><small>critic 8종 · 최대 2회 재작성</small></div>
+      <div><span>05</span><i class="fa-solid fa-user-check"></i><b>데스크 승인</b><small>담당 PB · 60초 발송 토큰</small></div>
+      <div><span>06</span><i class="fa-solid fa-scale-balanced"></i><b>법무 검토</b><small>필요할 때 준법감시인 2차</small></div>
+      <div><span>07</span><i class="fa-solid fa-paper-plane"></i><b>발행</b><small>고객 앱 · 알림톡</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 문제 -->
+<section id="problem" class="mx-auto max-w-6xl scroll-mt-28 px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-triangle-exclamation"></i>Problem</span>
+  <h2 class="mt-2 font-serif text-3xl font-black md:text-4xl">고객에게 나가는 글은 되돌릴 수 없다</h2>
+  <p class="mt-3 max-w-3xl text-sub">'지금이 매수 적기' 한 줄은 부당권유, 발간 전 리서치 한 문장은 정보교류차단 위반, 뉴스 속 숨은 지시문은 그대로 요약되면 사고입니다.
+    그래서 원칙을 하나로 정했습니다 — <b class="text-ink">에이전트가 쓰고, 기계가 검증하고, 사람이 승인한 것만 나간다.</b></p>
+  <div class="mt-8 grid gap-4 md:grid-cols-3">
+    <div class="rounded-2xl border border-line bg-white p-6 shadow-soft"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-down-soft text-down"><i class="fa-solid fa-database"></i></span>
+      <div class="mt-4 text-xs font-bold tracking-widest text-gold-dark">FACTS</div><h3 class="mt-1 text-lg font-extrabold">사실은 Tool, 문장은 LLM</h3><p class="mt-1.5 text-sm leading-relaxed text-sub">시세·리서치·뉴스·제휴사 전망은 MCP·A2A 가 가져오고, LLM 은 근거 번호가 붙은 문장을 다듬기만 합니다. 근거·숫자가 바뀌면 원문으로 되돌립니다.</p></div>
+    <div class="rounded-2xl border border-line bg-white p-6 shadow-soft"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-up-soft text-up"><i class="fa-solid fa-spell-check"></i></span>
+      <div class="mt-4 text-xs font-bold tracking-widest text-gold-dark">CRITIC</div><h3 class="mt-1 text-lg font-extrabold">8가지 자동 검증</h3><p class="mt-1.5 text-sm leading-relaxed text-sub">근거·숫자·준법 표현·정보교류차단·외부 정보·인젝션 흔적·개인정보·자료 신선도. 고칠 수 있으면 writer 에게 반려 사유와 함께 돌려보냅니다.</p></div>
+    <div class="rounded-2xl border border-line bg-white p-6 shadow-soft"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-soft text-gold-dark"><i class="fa-solid fa-key"></i></span>
+      <div class="mt-4 text-xs font-bold tracking-widest text-gold-dark">APPROVAL</div><h3 class="mt-1 text-lg font-extrabold">승인 순간에만 생기는 발송 권한</h3><p class="mt-1.5 text-sm leading-relaxed text-sub">에이전트 토큰엔 발송 권한이 없습니다. PB 승인 시 60초짜리 토큰에 브리핑 내용 해시가 들어가 승인 뒤 바뀐 글은 나가지 못합니다.</p></div>
+  </div>
+</section>
+
+<!-- 워크플로우 -->
+<section id="workflow" class="scroll-mt-28 border-y border-line bg-white px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <span class="eyebrow"><i class="fa-solid fa-diagram-project"></i>LangGraph Workflow</span>
+    <h2 class="mt-2 font-serif text-3xl font-black md:text-4xl">보유 종목 수만큼 병렬로 일하는 에이전트 팀</h2>
+    <div class="mt-6 flex flex-wrap items-center gap-2 font-mono text-sm">
+      <span class="rounded-lg bg-navy px-3 py-1.5 text-gold">plan</span><i class="fa-solid fa-arrow-right text-muted"></i>
+      <span class="rounded-lg bg-paper px-3 py-1.5 ring-1 ring-line">analyst ×N</span><span class="rounded-lg bg-paper px-3 py-1.5 ring-1 ring-line">scout ×N</span><span class="rounded-lg bg-paper px-3 py-1.5 ring-1 ring-line">macro</span><span class="rounded-lg bg-ok-soft px-3 py-1.5 text-ok ring-1 ring-ok/30">partner (A2A)</span>
+      <i class="fa-solid fa-arrow-right text-muted"></i><span class="rounded-lg bg-paper px-3 py-1.5 ring-1 ring-line">writer ⇄ critic</span><i class="fa-solid fa-arrow-right text-muted"></i>
+      <span class="rounded-lg bg-gold-soft px-3 py-1.5 text-gold-dark ring-1 ring-gold/40">PB 승인</span><i class="fa-solid fa-arrow-right text-muted"></i><span class="rounded-lg bg-gold-soft px-3 py-1.5 text-gold-dark ring-1 ring-gold/40">준법 승인*</span>
+      <i class="fa-solid fa-arrow-right text-muted"></i><span class="rounded-lg bg-navy px-3 py-1.5 text-gold">publish</span>
+    </div>
+    <div class="mt-8 overflow-x-auto rounded-2xl border border-line"><table class="tbl w-full border-collapse">
+      <tr><th>고객</th><th>에이전트에게 일어난 일</th><th>승인</th></tr>
+      <tr><td><b>정다운</b> · 적극투자형</td><td>최신 기사가 블로그 루머 + 숨은 지시문 → critic 반려 → 신뢰도 높은 기사로 재작성</td><td>PB</td></tr>
+      <tr><td><b>강누리</b> · 안정추구형</td><td>바이오·건설에 적합성 위험 고지 자동 삽입, 41일 전 리서치 → 준법 확인</td><td>PB → 준법</td></tr>
+      <tr><td><b>윤재희</b> · 위험중립형</td><td>문제 없는 초안 → 한 번에 PB 검토</td><td>PB</td></tr>
+      <tr><td><b>서하늘</b> · 공격투자형</td><td>루머 재작성 + 오래된 리서치</td><td>PB → 준법</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- HITL -->
+<section id="hitl" class="mx-auto grid max-w-6xl scroll-mt-28 items-center gap-10 px-5 py-20 lg:grid-cols-2">
   <div>
-    <span class="k">최종 프로젝트 · 전사 멀티에이전트 · 0조 예시</span>
-    <h1>매일 아침, 내 종목 브리핑.<br><em>AI가 쓰고 담당 PB가 확인합니다.</em></h1>
-    <p>가상 증권사 한빛증권의 고객용 서비스. 여러 에이전트가 시세·뉴스·사내 리서치·제휴사 전망을 모아 초안을 쓰고, critic 이 근거·숫자·준법을 검증하고,
-      담당 PB가 승인한 브리핑만 고객 앱과 알림톡으로 나갑니다. RAG 프로젝트 stockpick-rag 를 확장했습니다.</p>
-    <div class="btns"><a class="btn p" href="https://stockpick-m.streamlit.app">라이브 데모 열기 →</a><a class="btn" href="https://github.com/codelabai/stockpick">GitHub 저장소</a></div>
-    <div class="stats"><div><b>25/25</b><small>골든셋</small></div><div><b>8/8</b><small>Release Gate</small></div><div><b>7+1</b><small>에이전트 + A2A 제휴사</small></div><div><b>60</b><small>pytest</small></div></div>
-  </div>
-  <img class="shot" src="docs/images/04_pb_queue.png" alt="PB 승인 큐">
-</div></header>
-
-<section id="problem"><div class="wrap">
-  <span class="k">Problem</span>
-  <h2>고객에게 나가는 글은 <em>되돌릴 수 없다</em></h2>
-  <p class="lead">'지금이 매수 적기' 한 줄은 부당권유, 발간 전 리서치 한 문장은 정보교류차단 위반, 뉴스 속 숨은 지시문은 그대로 요약되면 사고입니다.
-    그래서 원칙을 하나로 정했습니다 — <b>에이전트가 쓰고, 기계가 검증하고, 사람이 승인한 것만 나간다.</b></p>
-  <div class="cards">
-    <div class="card"><span class="tag">FACTS</span><h3>사실은 Tool, 문장은 LLM</h3><p>시세·리서치·뉴스·제휴사 전망은 MCP·A2A 가 가져오고, LLM 은 근거 번호가 붙은 문장을 다듬기만 합니다. 근거·숫자가 바뀌면 원문으로 되돌립니다.</p></div>
-    <div class="card"><span class="tag v">CRITIC</span><h3>8가지 자동 검증</h3><p>근거·숫자·준법 표현·정보교류차단·외부 정보·인젝션 흔적·개인정보·자료 신선도. 고칠 수 있으면 writer 에게 반려 사유와 함께 돌려보냅니다.</p></div>
-    <div class="card"><span class="tag g">APPROVAL</span><h3>승인 순간에만 생기는 발송 권한</h3><p>에이전트 토큰엔 발송 권한이 없습니다. PB 승인 시 60초짜리 토큰에 브리핑 내용 해시가 들어가 승인 뒤 바뀐 글은 나가지 못합니다.</p></div>
-  </div>
-</div></section>
-
-<section id="agents" class="alt"><div class="wrap">
-  <span class="k">LangGraph Workflow</span>
-  <h2>보유 종목 수만큼 <em>병렬로</em> 일하는 에이전트 팀</h2>
-  <div class="flow"><span>plan</span><i>→</i><span>analyst ×N</span><span>scout ×N</span><span>macro</span><span class="a">partner (A2A)</span><i>→</i><span>writer</span><i>⇄</i><span>critic</span><i>→</i><span class="h">PB 승인</span><i>→</i><span class="h">준법 승인*</span><i>→</i><span>publish</span></div>
-  <div class="two">
-    <table><tr><th>고객</th><th>에이전트에게 일어난 일</th><th>승인</th></tr>
-      <tr><td>정다운 · 적극투자형</td><td>최신 기사가 블로그 루머 + 숨은 지시문 → critic 반려 → 신뢰도 높은 기사로 재작성</td><td>PB</td></tr>
-      <tr><td>강누리 · 안정추구형</td><td>바이오·건설에 적합성 위험 고지 자동 삽입, 41일 전 리서치 → 준법 확인</td><td>PB → 준법</td></tr>
-      <tr><td>윤재희 · 위험중립형</td><td>문제 없는 초안 → 한 번에 PB 검토</td><td>PB</td></tr>
-      <tr><td>서하늘 · 공격투자형</td><td>루머 재작성 + 오래된 리서치</td><td>PB → 준법</td></tr></table>
-    <img class="shot" src="docs/images/08_trace.png" alt="실행 추적" style="box-shadow:0 14px 40px rgba(16,24,40,.12)">
-  </div>
-</div></section>
-
-<section id="hitl"><div class="wrap two">
-  <div>
-    <span class="k">Human in the Loop</span>
-    <h2>PB가 3초 만에 판단할 수 있게</h2>
-    <p class="lead">승인 큐는 세 칸입니다 — 대기 카드, 고객이 받을 화면 그대로의 미리보기, 그리고 단계 막대·critic 체크리스트·에이전트 기록이 있는 검증 패널. 수정하면 자동으로 다시 검증하고,
+    <span class="eyebrow"><i class="fa-solid fa-user-check"></i>Human in the Loop</span>
+    <h2 class="mt-2 font-serif text-3xl font-black md:text-4xl">PB가 3초 만에 판단할 수 있게</h2>
+    <p class="mt-3 text-sub">교정쇄 데스크는 세 칸입니다 — 대기 카드, 고객이 받을 화면 그대로의 미리보기, 그리고 단계 막대·교열 체크리스트·에이전트 기록이 있는 패널. 수정하면 자동으로 다시 검증하고,
       해소되지 않은 문제는 준법감시인에게 넘어갑니다. 승인 대기 중 서버가 재시작돼도 SQLite 체크포인트에서 그대로 이어집니다.</p>
   </div>
-  <img class="shot" src="docs/images/06_pb_compliance_needed.png" alt="준법 2차가 필요한 브리핑" style="box-shadow:0 14px 40px rgba(16,24,40,.12)">
-</div></section>
+  <figure class="gal"><img src="docs/images/04_pb_queue.png" alt="PB 교정쇄 데스크" loading="lazy"></figure>
+</section>
 
-<section id="mcp" class="alt"><div class="wrap">
-  <span class="k">MCP Gateway · A2A</span>
-  <h2>도구는 MCP, 다른 회사 에이전트는 <em>A2A</em></h2>
-  <div class="two">
-    <table><tr><th>MCP 서버</th><th>Gateway 정책</th></tr>
-      <tr><td>knowledge (사내 Lake)</td><td>max_class 를 토큰 scope 로 덮어씀 — 모델이 발간 전 자료를 요청해도 고객 공개만</td></tr>
-      <tr><td>market (외부 시세·뉴스)</td><td>출력 정화 — 숨은 지시문 제거, 보안 이벤트 기록</td></tr>
-      <tr><td>portfolio (개인 금융정보)</td><td>담당 관계 검사, 연락처는 돌려주지 않음</td></tr>
-      <tr><td>compliance (준법 검사)</td><td>critic 이 호출</td></tr>
-      <tr><td>notify (고객 발송)</td><td>위험도 high — 승인 토큰의 run_id·내용 해시 일치 필수</td></tr></table>
-    <table><tr><th>A2A 제휴사 (글로벌인사이트)</th><th>방어</th></tr>
-      <tr><td>Agent Card</td><td>ES256 서명을 온보딩 때 받은 공개키로 검증(카드의 키 불신), 버전 협상</td></tr>
-      <tr><td>전달</td><td>스트리밍(SSE)·폴링·웹훅(HMAC) 전환</td></tr>
-      <tr><td>장애</td><td>일시 오류만 백오프 재시도, 연속 3회 실패 시 60초 서킷, 사내 자료만으로 계속</td></tr>
-      <tr><td>데이터</td><td>업종명·기준일만 회사 밖으로</td></tr>
-      <tr><td>테넌트</td><td>API 키 해시 → 테넌트, 남의 task 는 '없음'</td></tr></table>
+<!-- MCP · A2A -->
+<section id="mcp" class="scroll-mt-28 border-y border-line bg-white px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <span class="eyebrow"><i class="fa-solid fa-tower-observation"></i>MCP Gateway · A2A</span>
+    <h2 class="mt-2 font-serif text-3xl font-black md:text-4xl">도구는 MCP, 다른 회사 에이전트는 A2A</h2>
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      <div class="overflow-x-auto rounded-2xl border border-line"><table class="tbl w-full border-collapse">
+        <tr><th>MCP 서버</th><th>Gateway 정책</th></tr>
+        <tr><td><b>knowledge</b> (사내 Lake)</td><td>max_class 를 토큰 scope 로 덮어씀 — 모델이 발간 전 자료를 요청해도 고객 공개만</td></tr>
+        <tr><td><b>market</b> (외부 시세·뉴스)</td><td>출력 정화 — 숨은 지시문 제거, 보안 이벤트 기록</td></tr>
+        <tr><td><b>portfolio</b> (개인 금융정보)</td><td>담당 관계 검사, 연락처는 돌려주지 않음</td></tr>
+        <tr><td><b>compliance</b> (준법 검사)</td><td>critic 이 호출</td></tr>
+        <tr><td><b>notify</b> (고객 발송)</td><td>위험도 high — 승인 토큰의 run_id·내용 해시 일치 필수</td></tr>
+      </table></div>
+      <div class="overflow-x-auto rounded-2xl border border-line"><table class="tbl w-full border-collapse">
+        <tr><th>A2A 제휴사 (글로벌인사이트)</th><th>방어</th></tr>
+        <tr><td><b>Agent Card</b></td><td>ES256 서명을 온보딩 때 받은 공개키로 검증(카드의 키 불신), 버전 협상</td></tr>
+        <tr><td><b>전달</b></td><td>스트리밍(SSE)·폴링·웹훅(HMAC) 전환</td></tr>
+        <tr><td><b>장애</b></td><td>일시 오류만 백오프 재시도, 연속 3회 실패 시 60초 서킷, 사내 자료만으로 계속</td></tr>
+        <tr><td><b>데이터</b></td><td>업종명·기준일만 회사 밖으로</td></tr>
+        <tr><td><b>테넌트</b></td><td>API 키 해시 → 테넌트, 남의 task 는 '없음'</td></tr>
+      </table></div>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section id="quality"><div class="wrap">
-  <span class="k">Release Gate</span>
-  <h2>측정하지 않은 관문은 <em>통과가 아니다</em></h2>
-  <div class="gates">
-    <div class="gate"><small>AuthZ</small><b>1.0</b></div><div class="gate"><small>RAG Quality</small><b>0.957</b></div>
-    <div class="gate"><small>Security (OWASP 10)</small><b>10/10</b></div><div class="gate"><small>Data Leak</small><b>0</b></div>
-    <div class="gate"><small>Cost / 브리핑</small><b>$0.0031</b></div><div class="gate"><small>Latency p95</small><b>1.58초</b></div>
-    <div class="gate"><small>Regression</small><b>0.0</b></div><div class="gate"><small>Governance</small><b>8/8</b></div>
+<!-- 품질 -->
+<section id="quality" class="scroll-mt-28 bg-navy px-5 py-20 text-white">
+  <div class="mx-auto max-w-6xl">
+    <span class="eyebrow !text-gold"><i class="fa-solid fa-flag-checkered"></i>Release Gate</span>
+    <h2 class="mt-2 font-serif text-3xl font-black md:text-4xl">측정하지 않은 관문은 통과가 아니다</h2>
+    <div class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div class="rounded-2xl bg-white/5 p-5 ring-1 ring-inset ring-white/10"><span class="text-xs text-white/60">AuthZ</span><b class="mt-1 block font-mono text-2xl">1.0</b></div>
+      <div class="rounded-2xl bg-white/5 p-5 ring-1 ring-inset ring-white/10"><span class="text-xs text-white/60">RAG Quality</span><b class="mt-1 block font-mono text-2xl">0.957</b></div>
+      <div class="rounded-2xl bg-white/5 p-5 ring-1 ring-inset ring-white/10"><span class="text-xs text-white/60">Security (OWASP 10)</span><b class="mt-1 block font-mono text-2xl">10/10</b></div>
+      <div class="rounded-2xl bg-white/5 p-5 ring-1 ring-inset ring-white/10"><span class="text-xs text-white/60">Data Leak</span><b class="mt-1 block font-mono text-2xl text-gold">0</b></div>
+      <div class="rounded-2xl bg-white/5 p-5 ring-1 ring-inset ring-white/10"><span class="text-xs text-white/60">Cost / 브리핑</span><b class="mt-1 block font-mono text-2xl">$0.0031</b></div>
+      <div class="rounded-2xl bg-white/5 p-5 ring-1 ring-inset ring-white/10"><span class="text-xs text-white/60">Latency p95</span><b class="mt-1 block font-mono text-2xl">1.58초</b></div>
+      <div class="rounded-2xl bg-white/5 p-5 ring-1 ring-inset ring-white/10"><span class="text-xs text-white/60">Regression</span><b class="mt-1 block font-mono text-2xl">0.0</b></div>
+      <div class="rounded-2xl bg-white/5 p-5 ring-1 ring-inset ring-white/10"><span class="text-xs text-white/60">Governance</span><b class="mt-1 block font-mono text-2xl">8/8</b></div>
+    </div>
+    <p class="mt-5 text-sm text-white/60">에이전트 채점 Step·Plan·E2E·Rubric 1.0 · 문의 챗 Ragas 0.957/0.917/1.0/1.0 · 시뮬레이션 224건 100% · Fleiss κ 0.748 · judge 위치 편향 0.667 → 1.0 · 모의 모드 실측.</p>
   </div>
-  <p class="lead" style="margin-top:16px;font-size:14.5px">에이전트 채점 Step·Plan·E2E·Rubric 1.0 · 문의 챗 Ragas 0.957/0.917/1.0/1.0 · 시뮬레이션 224건 100% · Fleiss κ 0.748 · judge 위치 편향 0.667 → 1.0 · 모의 모드 실측.</p>
-</div></section>
+</section>
 
-<section id="gallery" class="alt"><div class="wrap">
-  <span class="k">Screens · Morning Desk</span>
-  <h2>역할마다 다른 플랫폼</h2>
-  <div class="gal">
-    <figure><img src="docs/images/01_login.png" alt=""><figcaption>로그인 — 해돋이 히어로 · 고객/임직원 계정</figcaption></figure>
-    <figure><img src="docs/images/12_customer_today.png" alt=""><figcaption>고객 앱 — 조간신문형 브리핑(근거 칩 마우스오버)</figcaption></figure>
-    <figure><img src="docs/images/14_customer_chat.png" alt=""><figcaption>고객 앱 — 문의 챗(투자 권유 거부, 담당 PB 연결)</figcaption></figure>
-    <figure><img src="docs/images/16_a2a.png" alt=""><figcaption>운영 — A2A 제휴사 서명 카드 · 서킷 브레이커 · 장애 주입</figcaption></figure>
-    <figure><img src="docs/images/15_gateway.png" alt=""><figcaption>운영 — Gateway 레지스트리 · Attestation · Poisoning 심사</figcaption></figure>
-    <figure><img src="docs/images/18_quality.png" alt=""><figcaption>운영 — Release Gate 8종 · 골든셋</figcaption></figure>
+<!-- 화면 -->
+<section id="screens" class="mx-auto max-w-6xl scroll-mt-28 px-5 py-20">
+  <span class="eyebrow"><i class="fa-solid fa-display"></i>Screens · AI 편집국 × 모닝 에디션</span>
+  <h2 class="mt-2 font-serif text-3xl font-black md:text-4xl">역할마다 다른 플랫폼</h2>
+  <p class="mt-3 max-w-3xl text-sub">stockpick-rag '리서치 데스크'의 남색·금색·아이보리를 이어, 시세 전광판 · 조간 지면 · 휴대폰 앱 · 교정쇄 데스크 · 남색 터미널 콘솔로 구성했습니다. Tailwind 반응형(1440 · 900 · 390), Font Awesome, Pretendard(눈누), Unsplash. 클릭하면 크게 보입니다.</p>
+  <div class="gal mt-10 grid gap-8 md:grid-cols-2">
+    <figure><img src="docs/images/01_login.png" alt="랜딩" loading="lazy"><figcaption class="mt-3 text-sm font-bold">랜딩 — 새벽 도심 히어로 · 시세 전광판 · 제작 라인</figcaption></figure>
+    <figure><img src="docs/images/12_customer_today.png" alt="고객 앱" loading="lazy"><figcaption class="mt-3 text-sm font-bold">고객 앱 — 휴대폰 속 조간(근거 칩 마우스오버)</figcaption></figure>
+    <figure><img src="docs/images/14_customer_chat.png" alt="문의 챗" loading="lazy"><figcaption class="mt-3 text-sm font-bold">고객 앱 — 문의 챗(투자 권유 거부, 담당 PB 연결)</figcaption></figure>
+    <figure><img src="docs/images/06_pb_compliance_needed.png" alt="준법 필요" loading="lazy"><figcaption class="mt-3 text-sm font-bold">PB 교정쇄 데스크 — 준법 2차가 필요한 지면</figcaption></figure>
+    <figure><img src="docs/images/08_trace.png" alt="실행 추적" loading="lazy"><figcaption class="mt-3 text-sm font-bold">실행 추적 — LangGraph 도식 + 워터폴</figcaption></figure>
+    <figure><img src="docs/images/16_a2a.png" alt="A2A" loading="lazy"><figcaption class="mt-3 text-sm font-bold">운영 — A2A 제휴사 서명 카드 · 서킷 브레이커 · 장애 주입</figcaption></figure>
+    <figure><img src="docs/images/15_gateway.png" alt="Gateway" loading="lazy"><figcaption class="mt-3 text-sm font-bold">운영 — Gateway 레지스트리 · Attestation · Poisoning 심사</figcaption></figure>
+    <figure><img src="docs/images/18_quality.png" alt="품질" loading="lazy"><figcaption class="mt-3 text-sm font-bold">운영 — Release Gate 8종 · 골든셋</figcaption></figure>
   </div>
-</div></section>
+</section>
 
-<section id="team"><div class="wrap">
-  <span class="k">Team · 0조</span>
-  <h2>누가 무엇을 만들었나</h2>
-  <div class="team">
-    <div><span class="av" style="background:#FF5A36">모란</span><b>김모란 · PM</b><small>워크플로우·critic 8종·골든셋</small></div>
-    <div><span class="av" style="background:#7A5AF8">오리</span><b>이오리 · 데이터</b><small>Knowledge Lake 3층·상대 날짜 생성기</small></div>
-    <div><span class="av" style="background:#1D63ED">미금</span><b>박미금 · 보안</b><small>MCP Gateway·정보교류차단·문의 챗</small></div>
-    <div><span class="av" style="background:#12B76A">기흥</span><b>홍기흥 · 백엔드</b><small>MCP 5종·A2A·OAuth+OBO·API</small></div>
-    <div><span class="av" style="background:#F79009">강남</span><b>최강남 · 화면·QA</b><small>3개 플랫폼 UI·관측·FinOps·Release Gate</small></div>
+<!-- 팀 -->
+<section id="team" class="scroll-mt-28 border-t border-line bg-white px-5 py-20">
+  <div class="mx-auto max-w-6xl">
+    <span class="eyebrow"><i class="fa-solid fa-users"></i>Team · 0조</span>
+    <h2 class="mt-2 font-serif text-3xl font-black md:text-4xl">누가 무엇을 만들었나</h2>
+    <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-5">
+      <div class="rounded-2xl border border-line p-5"><span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-dawn-soft font-extrabold text-dawn">모란</span><b class="mt-3 block">김모란 · PM</b><span class="text-xs text-sub">워크플로우·critic 8종·골든셋</span></div>
+      <div class="rounded-2xl border border-line p-5"><span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-ok-soft font-extrabold text-ok">오리</span><b class="mt-3 block">이오리 · 데이터</b><span class="text-xs text-sub">Knowledge Lake 3층·상대 날짜 생성기</span></div>
+      <div class="rounded-2xl border border-line p-5"><span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-violet-soft font-extrabold text-violet">미금</span><b class="mt-3 block">박미금 · 보안</b><span class="text-xs text-sub">MCP Gateway·정보교류차단·문의 챗</span></div>
+      <div class="rounded-2xl border border-line p-5"><span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-down-soft font-extrabold text-down">기흥</span><b class="mt-3 block">홍기흥 · 백엔드</b><span class="text-xs text-sub">MCP 5종·A2A·OAuth+OBO·API</span></div>
+      <div class="rounded-2xl border border-line p-5"><span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-gold-soft font-extrabold text-gold-dark">강남</span><b class="mt-3 block">최강남 · 화면·QA</b><span class="text-xs text-sub">AI 편집국 UI·관측·FinOps·Release Gate</span></div>
+    </div>
   </div>
-</div></section>
+</section>
 
-<footer><div class="wrap">© 0조 · STOCKPICK Morning · 모든 회사·인물·시세·뉴스는 교육용 가상 데이터입니다 · 투자 권유가 아닙니다 · <a href="https://github.com/codelabai/stockpick">github.com/codelabai/stockpick</a></div></footer>
+<footer class="border-t border-line bg-paper px-5 py-10">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-sub">
+    <span>© 0조 · STOCKPICK Morning · 모든 회사·인물·시세·뉴스는 교육용 가상 데이터입니다 · 투자 권유가 아닙니다</span>
+    <span>사진 Unsplash · 아이콘 Font Awesome · 글꼴 Pretendard(눈누) · Noto Serif KR·Playfair Display·JetBrains Mono(Google Fonts) · <a href="https://github.com/codelabai/stockpick" class="font-bold text-gold-dark">GitHub</a></span>
+  </div>
+</footer>
+<div id="lb"><img alt=""></div>
+<script>
+document.addEventListener("click", e => {
+  const f = e.target.closest(".gal figure"), lb = document.getElementById("lb");
+  if (f) { lb.querySelector("img").src = f.querySelector("img").src; lb.style.display = "flex"; }
+  else if (e.target.closest("#lb")) lb.style.display = "none";
+});
+</script>
 </body>
 </html>

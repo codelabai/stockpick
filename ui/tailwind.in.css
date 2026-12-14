@@ -1,0 +1,14 @@
+/* STOCKPICK Morning Tailwind 입력 — 전역 리셋(preflight) 없이 components·utilities 만 생성한다. 빌드: npm run build:css */
+@tailwind base;        /* preflight 는 꺼져 있어 --tw-* 변수 기본값만 나온다(transform·ring·shadow 유틸리티에 필요) */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .sp-eyebrow { @apply inline-flex items-center gap-2 text-[.72rem] font-extrabold uppercase tracking-[.2em] text-gold-dark; }
+  .sp-title { @apply font-serif font-black tracking-tight text-ink; }
+  .sp-card { @apply rounded-2xl border border-solid border-line bg-white p-5 shadow-soft; }
+  .sp-pill { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[.72rem] font-bold leading-5; }
+  .sp-th { @apply whitespace-nowrap border-0 border-b border-solid border-line bg-paper px-3 py-2 text-left text-[.72rem] font-bold uppercase tracking-wide text-sub; }
+  .sp-td { @apply border-0 border-b border-solid border-paper px-3 py-2.5 align-top text-[.82rem] text-ink-2 [word-break:keep-all]; }
+  .sp-ico { @apply inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl text-base; }
+}

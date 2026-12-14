@@ -1,0 +1,33 @@
+# stockpick — 작업 인계 문서
+
+STOCKPICK Morning — 한빛증권(가상) 고객 아침 브리핑 멀티에이전트 플랫폼. 과정 전체(Day002~121) 범위: LangGraph · MCP 5종 + Gateway · A2A · OAuth(OBO) · HITL · 관측 · FinOps · Release Gate.
+RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 프로젝트 예시. 라이브: https://stockpick-m.streamlit.app · 포트폴리오: `index.html`(GitHub Pages).
+
+## 실행 · 검증
+
+- 가상환경: `py -3.11 -m venv .venv && set PYTHONUTF8=1 && .venv\Scripts\pip install -r requirements.txt` (requirements.txt 한글 주석 → UTF-8 모드 필수)
+- 실행: `run.bat` 또는 `.venv/Scripts/python -m streamlit run ui/app.py --server.port 8501` — 인가 서버(:8041)·제휴사 A2A(:8042)·API(:8040)는 화면이 자동으로 띄운다
+  (boot_api, `/health` 의 build = **기동 시점** 코드 해시가 다르면 그 포트의 서버를 죽이고 재기동). 8501 이 다른 프로젝트에 쓰이면 `--server.port` 만 바꾼다.
+- 상태: `data/state/<날짜>/`(SQLite·감사·발송함, git 무시). 깨끗한 상태로 시연·캡처하려면 `STOCK_STATE_DIR=<빈 폴더>` 로 띄운다(지우지 않아도 된다).
+- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest -q` (61개, 약 20초)
+- 린트: `.venv/Scripts/python -m pyflakes ui app eval tests streamlit_app.py`
+- 평가: `PYTHONUTF8=1 .venv/Scripts/python -m eval.run_eval` — `eval/report.*` 를 덮어쓴다. 시간 수치만 바뀌었으면 커밋하지 말 것
+- 계정(비밀번호 demo1234): 고객 dawoon·nuri·jaehee·haneul · PB kim.pb·hong.pb · 준법 park.comp(audit:read step-up) · 운영 choi.ops(ops:admin step-up) · 애널리스트 lee.analyst
+
+## UI 디자인 시스템 ('AI 편집국 × 모닝 에디션')
+
+- stockpick-rag '리서치 데스크'의 색(남색 · 금색 · 아이보리 · 상승 빨강/하락 파랑)·글꼴(Pretendard · Noto Serif KR · JetBrains Mono)을 잇는다. 제호만 Playfair Display.
+- **구조**: `ui/app.py`(부팅·라우터) → `sp_public.landing()`(로그인 전) / `sp_customer.customer_view()`(고객 휴대폰 앱) / `sp_staff.staff_view()`(PB·준법·운영·Lake).
+  공통 상단바(시세 전광판 · 계정) `sp_frame`, 세션·API·OAuth `sp_client`, HTML 부품(전광판·조간 지면·체크리스트·워터폴·도식) `sp_kit`.
+- **Tailwind**: `ui/tailwind.css` 는 미리 컴파일해 커밋한다. ui/*.py 의 클래스를 바꾸면 `npm install` 후 `npm run build:css`. preflight 끔 · `important: "#root"` ·
+  테마 색은 `ui/tailwind.config.js`, 공용 컴포넌트(`sp-card`·`sp-pill`·`sp-th`/`sp-td`…)는 `ui/tailwind.in.css`. 클래스는 완전한 문자열로(`sp_kit.TONE` 맵). space-*·divide-* 금지.
+- **theme.css**: st.html 로 주입 — **꺾쇠 문자 금지**(DOMPurify 가 style 을 통째로 지움). 빌드 후 `grep -c ">" ui/tailwind.css ui/theme.css` 가 둘 다 0.
+- **HTML 은 `sp_kit.show()`(= st.markdown)** — 인라인 SVG(스파크라인·워크플로우 도식)가 살아 있다. st.html 은 스타일·스크롤 스크립트에만. 동적 텍스트는 `esc()`.
+- 위젯 카드는 `st.container(key=...)` → `.st-key-<키>`. 키: `pubnav`·`gate`·`gatecust`·`gatestaff`·`acct_<id>`(랜딩) `topbar`·`tb_tape`(상단바)
+  `custwrap`·`custside`·`custside_r`·`phone`·`phonebody`·`tabbar`·`suggest`(고객) `shell`·`side`·`nav`·`main`·`qlist`·`qfilter`·`q_`/`qsel_`·`qpreview`·`qreview`·`panel_*`·`card_*`(임직원).
+- 라디오 메뉴 아이콘은 `nav_icons(key, icons)`(FA 유니코드 `::before`, `stRadioOption:has(input[value='n'])`). 라디오 CSS 는 `label[data-testid='stRadioOption']` 로 한정(숨긴 위젯 라벨까지 잡지 않게).
+- 위젯 키 값(예: 메뉴 라디오)은 위젯이 그려진 뒤 바꿀 수 없다 → `ss.goto` 에 담아 다음 실행에서 라디오를 만들기 전에 옮긴다.
+- 로그인·로그아웃·메뉴 이동 뒤에는 `ss.scroll_top` 으로 stMain 을 맨 위로(st.html + unsafe_allow_javascript).
+- sticky 는 컨테이너가 아니라 감싼 래퍼(`[data-testid=stLayoutWrapper]:has(.st-key-topbar)`)에, 최상위 블록 간격은 `:has(.st-key-topbar)` 로 0.
+- **스크린샷**: Playwright + 설치된 Chrome(`channel="chrome"`), 1440 · 900 · 390. stMain 이 내부 스크롤이라 뷰포트 높이를 크게. `docs/images/` 19장은 1600×1000.
+- **파이썬 UI 모듈을 고친 뒤에는 Streamlit 을 재시작**(sp_* 는 다시 불러오지 않는다). CSS 는 매 실행 다시 읽는다.

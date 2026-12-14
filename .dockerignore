@@ -6,3 +6,4 @@ docs/images
 data/state
 data/live
 _tmp
+node_modules/

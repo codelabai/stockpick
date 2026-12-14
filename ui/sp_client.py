@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import os
 import secrets
+from pathlib import Path
 
 import httpx
 import streamlit as st
 
+ROOT = Path(__file__).resolve().parent.parent
 API = os.getenv("API_URL", "http://127.0.0.1:8040")      # localhost 는 Windows 에서 IPv6 시도로 지연된다
 AS_URL = os.getenv("AS_URL", "http://127.0.0.1:8041")
 PARTNER_URL = os.getenv("PARTNER_URL", "http://127.0.0.1:8042")
@@ -20,8 +22,23 @@ LOGIN_SCOPE = {"customer": "openid briefing:read chat:ask",
                "analyst": "openid briefing:read lake:read ops:read"}
 STEP_UP = {"ops": "ops:admin", "compliance": "audit:read"}
 
+CUSTOMERS = [  # (아이디, 이름, 투자성향, 담당 PB, 보유 종목)
+    ("dawoon", "정다운", "적극투자형", "PB 김모란", "한빛반도체 · 누리배터리 · 가람소프트"),
+    ("nuri", "강누리", "안정추구형", "PB 김모란", "온새미로푸드 · 한결건설 · 솔빛바이오"),
+    ("jaehee", "윤재희", "위험중립형", "PB 홍기흥", "다온모빌리티 · 한빛반도체"),
+    ("haneul", "서하늘", "공격투자형", "PB 홍기흥", "누리배터리 · 솔빛바이오 · 한결건설"),
+]
+STAFF = [  # (아이디, 이름, 역할, 직함, 하는 일)
+    ("kim.pb", "김모란", "pb", "강남PB센터 PB", "담당 고객 2명 브리핑 검토·승인"),
+    ("hong.pb", "홍기흥", "pb", "강남PB센터 수석PB", "담당 고객 2명 브리핑 검토·승인"),
+    ("park.comp", "박미금", "compliance", "준법감시인", "준법 2차 승인 · 감사 로그(step-up)"),
+    ("choi.ops", "최강남", "ops", "AI플랫폼팀 운영", "실행 추적 · Gateway · A2A · 비용 · 품질"),
+    ("lee.analyst", "이오리", "analyst", "리서치센터 애널리스트", "Knowledge Lake · 품질 지표"),
+]
+
 ss = st.session_state
-DEFAULTS = {"token": None, "user": None, "oauth": None, "chat": [], "sel": None, "flash": None, "role_tab": "고객"}
+DEFAULTS = {"token": None, "user": None, "oauth": None, "chat": [], "sel": None, "flash": None, "role_tab": "고객",
+            "need_stepup": False, "ctab": "오늘", "scroll_top": False}
 
 
 def init_state() -> None:
@@ -33,15 +50,19 @@ def init_state() -> None:
 
 
 def api(method: str, path: str, **kw) -> httpx.Response:
+    """Bearer 토큰을 붙여 API 를 부른다. 토큰이 만료돼 401 이 오면 세션을 비우고 로그인 화면으로 돌아간다."""
     headers = {"Authorization": f"Bearer {ss.token}"} if ss.token else {}
-    return httpx.request(method, f"{API}{path}", headers=headers, timeout=120, **kw)
+    r = httpx.request(method, f"{API}{path}", headers=headers, timeout=120, **kw)
+    if r.status_code == 401 and ss.token:
+        logout("로그인이 만료됐어요. 다시 들어와 주세요.")
+    return r
 
 
 def get(path: str, default=None):
     try:
         r = api("GET", path)
         return r.json() if r.status_code == 200 else default
-    except httpx.HTTPError:
+    except (httpx.HTTPError, ValueError):
         return default
 
 
@@ -50,6 +71,16 @@ def public(path: str, default=None):
         return httpx.get(f"{API}{path}", timeout=5).json()
     except (httpx.HTTPError, ValueError):
         return default
+
+
+def detail_of(r: httpx.Response) -> str:
+    if r.status_code == 429:
+        return f"요청이 너무 많아요. {r.headers.get('retry-after', '1')}초 뒤에 다시 시도하세요."
+    try:
+        d = r.json().get("detail")
+    except ValueError:
+        return r.text[:200]
+    return str(d.get("error_description") or d.get("message") or d.get("error") or d) if isinstance(d, dict) else str(d)
 
 
 def oauth_login(username: str, password: str, scope: str) -> dict:
@@ -91,13 +122,33 @@ def oauth_login(username: str, password: str, scope: str) -> dict:
                      "title": access.get("title", "")}}
 
 
+def _enter(res: dict) -> None:
+    for k in ("chat", "sel", "flash"):
+        ss[k] = [] if k == "chat" else None
+    ss.token, ss.user, ss.oauth = res["token"], res["user"], {"steps": res["steps"], "scope": res["scope"]}
+    ss.scroll_top = True
+
+
 def do_login(username: str, role: str, extra: str = "") -> bool:
     try:
         res = oauth_login(username, "demo1234", (LOGIN_SCOPE[role] + " " + extra).strip())
     except (PermissionError, httpx.HTTPError) as e:
         st.error(f"로그인 실패 — {e}")
         return False
-    ss.token, ss.user, ss.oauth = res["token"], res["user"], {"steps": res["steps"], "scope": res["scope"]}
+    _enter(res)
+    return True
+
+
+def direct_login(username: str, password: str) -> bool:
+    """직접 로그인: 모든 역할이 받는 최소 scope 로 먼저 인증해 토큰의 role 클레임을 읽고, 그 역할의 로그인 scope 로 다시 인가받는다
+    (화면이 인가 서버 내부의 사용자 표를 읽지 않는다)."""
+    try:
+        role = oauth_login(username, password, "openid briefing:read")["user"]["role"]
+        res = oauth_login(username, password, LOGIN_SCOPE.get(role, "openid briefing:read"))
+    except (PermissionError, httpx.HTTPError, KeyError) as e:
+        st.error(f"로그인 실패 — {e}")
+        return False
+    _enter(res)
     return True
 
 
@@ -108,8 +159,8 @@ def step_up() -> None:
         st.rerun()
 
 
-def logout() -> None:
-    for k in ("token", "user", "oauth", "sel", "flash"):
+def logout(flash: str | None = None) -> None:
+    for k in ("token", "user", "oauth", "sel"):
         ss[k] = None
-    ss.chat = []
+    ss.chat, ss.need_stepup, ss.flash, ss.scroll_top = [], False, flash, True
     st.rerun()

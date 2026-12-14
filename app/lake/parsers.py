@@ -182,7 +182,7 @@ def parse_scan(path: Path) -> list[Section]:
     import base64
     import json
 
-    from .ocr import Page, document_report, normalize_old_text, process_page
+    from .ocr import Page, normalize_old_text, process_page
 
     payload = json.loads(path.read_text(encoding="utf-8"))
     results = []
@@ -191,7 +191,6 @@ def parse_scan(path: Path) -> list[Section]:
         r = process_page(page)
         r.heading = pg["heading"]  # 사람이 읽는 제목은 스캔과 별도로 보존
         results.append(r)
-    rep = document_report(results)
 
     sections: list[Section] = []
     for r in results:

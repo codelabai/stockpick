@@ -143,7 +143,7 @@ def _briefing(b: dict, codes: list[str]) -> dict:
         lines += [{"text": l["text"], "refs": l["refs"]} for l in h["lines"] if l["kind"] in ("price", "news", "research", "disclosure")][:3]
     if not codes:
         lines = [{"text": l["text"], "refs": l["refs"]} for l in b.get("summary", [])] + lines[:2]
-    return _answer("answer", lines[:5], note=f"오늘 발송된 브리핑 기준", route="briefing")
+    return _answer("answer", lines[:5], note="오늘 발송된 브리핑 기준", route="briefing")
 
 
 def _search(q: str, codes: list[str]) -> dict:

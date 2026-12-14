@@ -94,7 +94,7 @@
 | **이오리** | 데이터 엔지니어 | Knowledge Lake | 3층 파이프라인(raw→clean→index)·문단 분류·마스킹·OCR 손상 제외, 상대 날짜 데이터 생성기 | `app/lake/` `data/make_data.py` |
 | **박미금** | 검색·보안 엔지니어 | Gateway·권한 | MCP Gateway(신원 주입·관계·승인 해시·출력 정화·Attestation·Poisoning), 정보교류차단 | `app/gateway/` `app/domain.py` |
 | **홍기흥** | 백엔드 엔지니어 | MCP·A2A·인증 | MCP 서버 5종, A2A 클라이언트·제휴사 에이전트(서명·협상·SSE·웹훅·서킷), OAuth+OBO 토큰 교환, API | `app/mcp/` `app/a2a/` `app/security/` `app/main.py` |
-| **최강남** | 프론트엔드 · QA | 화면·평가·운영 | 고객 앱·PB 워크스테이션·운영 콘솔, 관측(실행 트리+OTel)·FinOps, 평가 하네스·Release Gate, pytest 61개 | `ui/` `app/ops/` `eval/` `tests/` |
+| **최강남** | 프론트엔드 · QA | 화면·평가·운영 | 'AI 편집국' UI(시세 전광판·조간 지면·휴대폰 앱·교정쇄 데스크·터미널 콘솔, Tailwind 반응형), 관측(실행 트리+OTel)·FinOps, 평가 하네스·Release Gate, pytest 61개 | `ui/` `app/ops/` `eval/` `tests/` |
 
 ---
 
@@ -108,7 +108,7 @@
 | 협업 | **A2A 1.0**(JSON-RPC·SSE·웹훅) + ES256 카드 서명 | 다른 회사 에이전트와의 수평 협업, 사칭·변조 방지 | 제휴사 REST API(판단 주체가 바뀌어도 계약이 고정) |
 | 인증 | 자체 인가 서버(RS256·PKCE·OIDC·client_credentials·**token-exchange**) | 사용자 → 에이전트 위임(OBO), 승인 순간에만 발송 권한 | Keycloak(수업 범위 밖) |
 | 관측 | 실행 트리 + **OpenTelemetry SDK 1.46** | 화면 워터폴과 표준 스팬(GenAI 의미 규약)을 같은 데이터로 | LangSmith(키·유료) |
-| API · 화면 | FastAPI 0.166 · Streamlit 1.68 | SSE·의존성 주입 / Python 만으로 3가지 플랫폼 화면, Cloud 무료 배포 | React(별도 빌드) |
+| API · 화면 | FastAPI 0.166 · Streamlit 1.68 + Tailwind CSS 3.4(사전 빌드) | SSE·의존성 주입 / Python 만으로 3가지 플랫폼 화면, Cloud 무료 배포, 유틸리티 클래스로 반응형 | React(별도 빌드) |
 | 저장 | SQLite(실행 원장·체크포인트) · JSONL(감사·원장·발송함) | 재시작 내구성을 파일 하나로 | Postgres(단일 서버엔 과함) |
 
 ---
@@ -160,16 +160,24 @@ flowchart LR
 | FinOps | 원장(실행·고객·에이전트·모델), 예산 라우팅, Batch·캐싱 절감 추정 | 089, 090 |
 | 평가·Release Gate | 골든셋·4종 채점·Ragas·시뮬레이션·평가자 보정·OWASP·인가 시험 → 게이트 8종 | 081~084, 087, 091, 109~112 |
 
-### 화면 디자인 — '아침 편집국(Morning Desk)'
-앞의 네 예시(트레이딩 데스크·상단 탭·3단 플래너·도면 작업창)와 겹치지 않게, **역할마다 다른 상용 플랫폼**처럼 만들었습니다.
+### 화면 디자인 — 'AI 편집국 × 모닝 에디션'
+고객 한 명만을 위한 **조간**을 매일 아침 발행한다는 콘셉트입니다. RAG 프로젝트 **stockpick-rag('리서치 데스크')의 디자인 언어**(남색 터미널 · 금색 · 아이보리 지면 ·
+상승 빨강/하락 파랑)를 그대로 잇고, 그 위에 편집국 은유를 얹었습니다 — 취재(에이전트 병렬) → 작성(writer) → 교열(critic) → 데스크 승인(PB) → 법무 검토(준법) → 발행.
 
 | 화면 | 디자인 |
 |---|---|
-| 로그인 | 왼쪽은 해돋이 그라디언트 위 서비스 소개·잠금화면 알림 미리보기·핵심 지표, 오른쪽은 고객/임직원 세그먼트 탭과 계정 카드 |
-| 고객 | **스마트폰 프레임** 안의 앱(상태 표시줄·하단 탭바). 브리핑은 **조간신문 조판**(명조 헤드라인·요약 상자·종목 카드·스파크라인·근거 칩), 양옆에 '이 브리핑이 만들어진 과정'과 잠금화면 알림 |
-| PB | 남색 사이드바 + **승인 큐 3분할**(대기 카드 · 고객 화면 그대로의 미리보기 · 단계 막대·critic 체크리스트·승인 버튼·에이전트 기록) |
-| 운영 | KPI 타일 대시보드, LangGraph 도식(실행된 노드 강조)과 워터폴, Gateway 표, 서킷 브레이커 상태, 비용 막대, Release Gate 카드 |
-색: 잉크 네이비 + 따뜻한 종이 + 해돋이 코랄. 한국 증시 관례대로 **상승 빨강 · 하락 파랑**. 날짜는 오늘 기준(데이터 생성기가 기준일 상대 날짜로 시세·뉴스·리서치를 만든다).
+| 공통 | 모든 화면 맨 위에 **시세 전광판**(지수·종목 전일 종가, `/public/overview` 의 공개 시장 정보)이 흐르는 고정 상단바 |
+| 랜딩 | 새벽 도심(Unsplash) 히어로 위에 잠금화면 알림·critic 반려·승인 토큰 카드 → **조간 제작 라인 7단계** → 구독자(고객 4명)·편집국 출입(임직원 5명)·직접 로그인 → 편집국 구성(에이전트 7 · MCP 5 · Gateway) → 사고를 막는 장치 → Release Gate 8종 |
+| 고객 | **휴대폰 프레임** 속 앱(상태 표시줄·하단 탭바 = st.radio + Font Awesome). 브리핑은 **조간 지면**(Playfair Display 제호 · 명조 헤드라인 · 오늘의 요약 · 종목 카드 · 스파크라인 · 근거 칩), 양옆에 '이 지면이 만들어진 과정'과 잠금화면 알림·근거 구성 |
+| PB | 남색 터미널 사이드바 + **교정쇄 데스크 3분할**(대기 카드 · 고객 화면 그대로의 미리보기 · 단계 막대·교열 체크리스트·승인/재작성/반려/직접 수정 · 에이전트 기록) |
+| 준법 · 운영 · Lake | 같은 셸에 역할별 메뉴. 편집국 관제(KPI · 제작 라인 · 최근 실행), LangGraph 도식(지나간 노드 강조)과 워터폴, Gateway·A2A 서킷·비용·Release Gate·Lake 3층 |
+| 반응형 | Tailwind 그리드 + 셸 CSS — 1100px 아래에서 교정쇄 3분할과 고객 앱 양옆이 아래로, 920px 아래에서 사이드바가 위로(메뉴는 가로 칩), 640px 아래 한 줄. 1440 · 900 · 390 폭 확인 |
+
+| 자산 | 출처 |
+|---|---|
+| 글꼴 | 본문 Pretendard(눈누) · 헤드라인 Noto Serif KR · 제호 Playfair Display · 숫자 JetBrains Mono(Google Fonts) |
+| 아이콘 · 사진 | Font Awesome 6.7.2 Free · Unsplash(새벽 도심·경제 신문·트레이딩 화면) |
+| 스타일 | Tailwind CSS 3.4(`ui/tailwind.css` 를 미리 빌드해 커밋 — Cloud 에 Node 불필요) + `ui/theme.css`(Streamlit 위젯·전광판·조간 지면·휴대폰·터미널 셸) |
 
 ---
 
@@ -307,6 +315,8 @@ API 가 뜨면 07:00 이후에는 스케줄러가 그날 배치를 한 번 자�
 `.env` 에 `GEMINI_API_KEY` 또는 `OPENAI_API_KEY` 를 넣으면 실제 모델이 문장을 다듬습니다(근거 번호·숫자가 바뀌면 원문 유지).
 Docker: `docker compose up --build` (**미검증**: 작성 PC 에 Docker 없음). MCP 서버 지문을 바꾼 뒤 보안 검토가 끝나면 `python -m app.gateway.approve`.
 
+화면 스타일: `ui/*.py` 의 Tailwind 클래스를 바꿨다면 `npm install && npm run build:css` 로 `ui/tailwind.css` 를 다시 만듭니다.
+
 데이터: `python data/make_data.py --anchor 2027-06-15` 가 커밋된 `data/raw`(테스트·평가용)를 다시 만듭니다. 화면은 오늘 날짜로 `data/live/<날짜>/` 를 자동 생성합니다.
 
 ---
@@ -329,7 +339,8 @@ stockpick/
 ├─ data/          make_data.py(상대 날짜 생성기) · raw/ · manifest.json · static/                   (이오리)
 ├─ eval/          run_eval · harness · ragas_lite · golden_briefing/chat · calibration · baseline (최강남 · 김모란)
 ├─ tests/         61개                                                                               (최강남)
-├─ ui/            app(로그인·고객 앱) · sp_staff(PB·준법·운영) · sp_components · sp_client · theme.css (최강남)
+├─ ui/            app(부팅·라우터) · sp_public(랜딩·로그인) · sp_customer(고객 앱) · sp_staff(PB·준법·운영) · sp_frame(상단바)
+│                 sp_client(API·OAuth) · sp_kit(전광판·조간 지면·체크리스트·워터폴) · theme.css · tailwind.*        (최강남)
 └─ docs/          00~06 · governance/(산출물 8종) · images
 ```
 

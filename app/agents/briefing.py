@@ -25,7 +25,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send, interrupt
 
 from ..config import settings
-from ..domain import CLASS_RANK, josa, risk_notice_text, stock_name
+from ..domain import CLASS_RANK, josa, risk_notice_text
 from ..gateway.gateway import GatewayError, gateway
 from ..gateway.security import INSTRUCTION
 from ..lake.masking import PATTERNS as PII_PATTERNS

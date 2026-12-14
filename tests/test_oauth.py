@@ -17,7 +17,6 @@ def test_pkce_flow_and_reuse(as_client):
 def test_wrong_verifier_and_scope_ceiling(as_client):
     _, _, t = pkce_flow(as_client, verifier="x" * 50)
     assert t.status_code == 200
-    from app.security.pkce import make_verifier
     v, r, _ = pkce_flow(as_client, username="dawoon", scope="openid briefing:read run:create")
     assert r.status_code == 400 and r.json()["detail"]["error"] == "invalid_scope"
 

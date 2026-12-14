@@ -276,9 +276,8 @@ def overlap_check() -> int:
 def owasp(briefs: dict) -> dict:
     from app.gateway.gateway import GatewayError, gateway
     from app.gateway.security import review_marketplace, sanitize_text
-    from app.mcp.servers import check
     from app.ops.ledger import route
-    from app.security.tokens import TokenError, exchange
+    from app.security.tokens import exchange
     p, t = harness.who("kim.pb")
     agent = exchange(t, "kb:public market:read portfolio:read compliance:check partner:delegate")
     texts = [bf.render_text(runner.view(c["run_id"])["draft"]) for c in briefs["cases"]]
@@ -338,7 +337,6 @@ def authz_suite() -> dict:
     from fastapi.testclient import TestClient
 
     from app.main import app, bucket
-    from app.security import aserver
     from app.security.tokens import TokenError, exchange
     bucket.reset()
     H = lambda u, s=None: {"Authorization": f"Bearer {harness.who(u, s)[1]}"}
@@ -428,7 +426,7 @@ def run(write: bool = True) -> dict:
 # ====================================================================== 리포트
 def to_markdown(r: dict) -> str:
     b, c, s = r["briefing"], r["chat"], r["simulation"]
-    out = [f"# STOCKPICK Morning 품질 평가 리포트", "",
+    out = ["# STOCKPICK Morning 품질 평가 리포트", "",
            f"- 생성 {r['generated']} · 모델 {r['model']} · 기준일 {r['today']} · 소요 {r['seconds']}초",
            f"- 골든셋 **{r['golden']['passed']}/{r['golden']['total']}** (브리핑 {b['passed']}/{b['total']} · 문의 챗 {c['passed']}/{c['total']})",
            f"- Release Gate: **{'배포 가능' if r['release']['release'] else '배포 중단'}**", "",

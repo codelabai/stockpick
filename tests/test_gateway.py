@@ -2,7 +2,7 @@
 import pytest
 
 from app.gateway.gateway import Gateway, GatewayError, gateway
-from app.gateway.security import review_marketplace, sanitize_text, scan_tool
+from app.gateway.security import review_marketplace, sanitize_text
 from app.security.tokens import exchange
 from tests.conftest import mint
 
