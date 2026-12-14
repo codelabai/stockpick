@@ -312,7 +312,7 @@ run.bat     :: 처음이면 .venv 생성·설치 → 인가 서버 8041 · 제�
 ```
 또는 `streamlit run ui/app.py` 하나만 실행해도 `boot_api()` 가 세 서버를 자식 프로세스로 띄웁니다(Streamlit Cloud 와 같은 방식).
 API 가 뜨면 07:00 이후에는 스케줄러가 그날 배치를 한 번 자동 실행합니다(`MORNING_BATCH`, `STOCK_SCHEDULER=0` 으로 끔).
-`.env` 에 `GEMINI_API_KEY` 또는 `OPENAI_API_KEY` 를 넣으면 실제 모델이 문장을 다듬습니다(근거 번호·숫자가 바뀌면 원문 유지).
+`.env` 에 `OPENAI_API_KEY`(우선) 또는 `GEMINI_API_KEY` 를 넣으면 실제 모델이 문장을 다듬습니다(근거 번호·숫자가 바뀌면 원문 유지).
 Docker: `docker compose up --build` (**미검증**: 작성 PC 에 Docker 없음). MCP 서버 지문을 바꾼 뒤 보안 검토가 끝나면 `python -m app.gateway.approve`.
 
 화면 스타일: `ui/*.py` 의 Tailwind 클래스를 바꿨다면 `npm install && npm run build:css` 로 `ui/tailwind.css` 를 다시 만듭니다.
