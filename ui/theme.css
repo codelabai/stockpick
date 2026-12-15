@@ -190,6 +190,7 @@ code{font-family:"JetBrains Mono",Consolas,monospace!important;font-size:.8em!im
 .st-key-gatestaff [data-testid="stExpander"] summary p,.st-key-gatestaff [data-testid="stExpander"] label p{color:#fff!important}
 .sp-sec{padding:64px var(--wrap)}
 #press,#gate,#agents,#trust,#quality{scroll-margin-top:90px}
+#gate{scroll-margin-top:155px}
 
 /* ---------------------------------------------------------------- 고객 앱 — 휴대폰 */
 .st-key-custwrap{padding:22px var(--wrap) 40px!important}
@@ -280,6 +281,7 @@ code{font-family:"JetBrains Mono",Consolas,monospace!important;font-size:.8em!im
   .st-key-shell{padding:12px 12px 32px!important}
   .st-key-topbar [data-testid="stHorizontalBlock"]{padding:8px 12px}
   .sp-sec{padding:44px var(--wrap)}
+  #gate{scroll-margin-top:134px}
   .press{grid-template-columns:minmax(0,1fr)}
   .st-key-phone{border-width:6px;border-radius:30px}
   .wf .row{grid-template-columns:120px 1fr 52px}
