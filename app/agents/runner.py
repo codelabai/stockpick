@@ -39,9 +39,11 @@ def _make_checkpointer(database_url: str | None = None):
     if url:
         pool = None
         try:
+            import psycopg
             from langgraph.checkpoint.postgres import PostgresSaver
             from psycopg.rows import dict_row
             from psycopg_pool import ConnectionPool
+            psycopg.connect(url, connect_timeout=5).close()   # 접속할 수 없으면 풀 대기(timeout) 없이 바로 SQLite 로
             pool = ConnectionPool(url, min_size=1, max_size=4, timeout=10, open=True, check=ConnectionPool.check_connection,
                                   kwargs={"autocommit": True, "prepare_threshold": None, "row_factory": dict_row, "connect_timeout": 5})
             saver = PostgresSaver(pool)
