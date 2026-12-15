@@ -389,8 +389,8 @@ def _report() -> dict:
 @app.get("/ops/overview")
 def ops_overview(c: Caller = Depends(require("ops:read"))):
     from .a2a.client import BREAKER, CALLS
-    from .agents.runner import STORE
-    from .chat.service import CACHE
+    from .agents.runner import GRAPH, STORE
+    from .chat.service import CACHE, HISTORY
     from .gateway.gateway import gateway
     from .ops import tracing
     from .ops.ledger import LEDGER
@@ -403,6 +403,8 @@ def ops_overview(c: Caller = Depends(require("ops:read"))):
     return {"today": settings.today.isoformat(), "runs": len(rows), "by_status": by_status,
             "p50_ms": lat[len(lat) // 2] if lat else 0, "p95_ms": lat[int(len(lat) * 0.95) - 1] if lat else 0,
             "cost": LEDGER.summary(), "cache": CACHE.stats(), "otel": tracing.otel_summary(),
+            "backends": {"store": STORE.backend, "checkpoint": type(GRAPH.checkpointer).__name__,
+                         "cache": CACHE.backend, "history": HISTORY.backend},
             "gateway": {"calls": len(g.audit), "denied": sum(1 for a in g.audit if a["decision"] == "deny"),
                         "security_events": len(g.security_events)},
             "a2a": {"breaker": BREAKER.state(), "calls": len(CALLS), "failures": sum(1 for x in CALLS if x["status"] != "completed")},

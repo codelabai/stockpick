@@ -34,6 +34,8 @@ class Settings:
     gemini_model_medium: str = field(default_factory=lambda: _env("GEMINI_MODEL_MEDIUM", "gemini-3.5-flash"))
     gemini_model_large: str = field(default_factory=lambda: _env("GEMINI_MODEL_LARGE", "gemini-pro-latest"))
     redis_url: str = field(default_factory=lambda: _env("REDIS_URL"))
+    # 실제 DB — 비워 두면 파일(SQLite)·메모리 모드로 자동 전환된다. 연결 실패 시에도 경고를 남기고 모의로 내린다.
+    database_url: str = field(default_factory=lambda: _env("DATABASE_URL"))      # PostgreSQL(Neon) — 실행 원장·피드·체크포인트
     as_url: str = field(default_factory=lambda: _env("AS_URL", "http://127.0.0.1:8041"))            # 인가 서버
     partner_url: str = field(default_factory=lambda: _env("PARTNER_URL", "http://127.0.0.1:8042"))  # 제휴사 A2A 에이전트
     resource_uri: str = field(default_factory=lambda: _env("RESOURCE_URI", "https://stockpick.hanbit.local/api"))

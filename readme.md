@@ -109,7 +109,7 @@
 | 인증 | 자체 인가 서버(RS256·PKCE·OIDC·client_credentials·**token-exchange**) | 사용자 → 에이전트 위임(OBO), 승인 순간에만 발송 권한 | Keycloak(수업 범위 밖) |
 | 관측 | 실행 트리 + **OpenTelemetry SDK 1.46** | 화면 워터폴과 표준 스팬(GenAI 의미 규약)을 같은 데이터로 | LangSmith(키·유료) |
 | API · 화면 | FastAPI 0.166 · Streamlit 1.68 + Tailwind CSS 3.4(사전 빌드) | SSE·의존성 주입 / Python 만으로 3가지 플랫폼 화면, Cloud 무료 배포, 유틸리티 클래스로 반응형 | React(별도 빌드) |
-| 저장 | SQLite(실행 원장·체크포인트) · JSONL(감사·원장·발송함) | 재시작 내구성을 파일 하나로 | Postgres(단일 서버엔 과함) |
+| 저장 | SQLite(실행 원장·체크포인트) · JSONL(감사·원장·발송함) — `DATABASE_URL`·`REDIS_URL` 을 넣으면 PostgreSQL(Neon)·Redis(Upstash)로, 연결 실패 시 파일·메모리로 자동 전환 | 재시작 내구성, 운영 전환 시 실제 DB | — |
 
 ---
 
@@ -352,7 +352,7 @@ stockpick/
 - 모의 모드의 faithfulness 는 추출형이라 높게 나옵니다. 실제 LLM 을 연결하면 다시 측정해야 합니다
 - MCP 서버는 같은 프로세스 안(in-memory 전송)으로 붙습니다. 운영에서는 Streamable HTTP + 서버별 인가(Day066)로 분리합니다
 - 동시 배치는 스레드 기반이라 고객이 늘면 느려집니다 → 작업 큐·작업자 프로세스, 체크포인터는 Postgres 로
-- 웹훅 전달은 같은 PC(127.0.0.1)에서만 시험했습니다. Docker·Redis 는 **미검증**입니다
+- 웹훅 전달은 같은 PC(127.0.0.1)에서만 시험했습니다. Docker 는 **미검증**입니다. PostgreSQL 백엔드는 로컬 PostgreSQL(pgserver)로 원장 upsert·체크포인트 왕복을 확인했고, Redis 백엔드는 fakeredis 로 확인했습니다 — 실제 Neon·Upstash 인스턴스와의 연결은 **미검증**입니다
 - 시세는 직전 거래일 종가 기준이며 장중 변동은 반영하지 않습니다
 
 ---

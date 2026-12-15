@@ -150,7 +150,7 @@ def eval_chat() -> dict:
     rows, scores = [], []
     for c in load("golden_chat.jsonl"):
         HISTORY.clear()
-        CACHE.items.clear()
+        CACHE.clear()
         p = principal(c["user"], "openid briefing:read chat:ask")
         for q in c.get("prev", []):
             ask(q, p)

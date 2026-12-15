@@ -8,7 +8,7 @@ from app.security.aserver import principal
 @pytest.fixture()
 def dawoon():
     HISTORY.clear()
-    CACHE.items.clear()
+    CACHE.clear()
     return principal("dawoon", "openid briefing:read chat:ask")
 
 

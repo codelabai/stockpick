@@ -3,11 +3,12 @@
 - 시작: 요청자 토큰을 인가 서버에서 '에이전트 위임 토큰'으로 교환(OBO)해 메모리에만 두고 그래프를 돌린다
 - 재개: 승인 단계마다 권한을 확인한다. PB 단계는 그 고객의 담당 PB(briefing:approve)만, 준법 단계는 준법감시인(compliance:approve)만
   최종 승인 순간에만 승인 토큰(60초, notify:send + 내용 해시)을 받아 발송 노드에 넘긴다
-- 체크포인터: SqliteSaver(파일). 서버가 재시작돼도 승인 대기 브리핑이 그대로 남고, 재개하면 대기 지점부터 이어진다
+- 체크포인터: DATABASE_URL 이 있으면 PostgresSaver, 없으면 SqliteSaver(파일). 서버가 재시작돼도 승인 대기 브리핑이 그대로 남고, 재개하면 대기 지점부터 이어진다
 """
 from __future__ import annotations
 
 import concurrent.futures
+import logging
 import sqlite3
 import time
 import uuid
@@ -22,12 +23,30 @@ from ..ops.ledger import LEDGER
 from ..security.aserver import AGENT_SCOPES
 from ..security.tokens import exchange
 from . import briefing as bf
-from .store import Store
+from .store import make_store
 
-STORE = Store()
+STORE = make_store()
 CHECKPOINT_DB = settings.state_dir / "checkpoints.sqlite"
-_conn = sqlite3.connect(CHECKPOINT_DB, check_same_thread=False)
-GRAPH = bf.build(SqliteSaver(_conn))
+
+
+def _make_checkpointer():
+    """DATABASE_URL 이 있으면 PostgresSaver(같은 PostgreSQL), 없거나 실패하면 SqliteSaver(파일). 둘 다 재시작에 견딘다."""
+    if settings.database_url:
+        try:
+            import psycopg
+            from langgraph.checkpoint.postgres import PostgresSaver
+            conn = psycopg.connect(settings.database_url, autocommit=True, connect_timeout=5)
+            saver = PostgresSaver(conn)
+            saver.setup()
+            logging.getLogger(__name__).info("LangGraph 체크포인터: PostgreSQL")
+            return saver
+        except Exception as e:
+            logging.getLogger(__name__).warning("PostgreSQL 체크포인터 준비 실패 — SQLite 파일로 대체합니다: %s", type(e).__name__)
+    conn = sqlite3.connect(CHECKPOINT_DB, check_same_thread=False)
+    return SqliteSaver(conn)
+
+
+GRAPH = bf.build(_make_checkpointer())
 
 
 class RunError(Exception):
