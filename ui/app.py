@@ -121,7 +121,10 @@ if BOOT == "failed":
 
 if not ss.token:
     import sp_public
-    sp_public.landing()
+    if st.query_params.get("entry") == "desk":   # 임직원 출입 화면은 입구(주소)가 따로다
+        sp_public.desk_login()
+    else:
+        sp_public.landing()
 elif ss.user["role"] == "customer":
     import sp_customer
     sp_customer.customer_view()

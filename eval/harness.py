@@ -37,8 +37,9 @@ SCOPES = {"customer": "openid briefing:read chat:ask",
 
 def who(username: str, scope: str | None = None):
     from app.security import aserver
+    from app.security.clients import client_for
     from app.security.tokens import verify
     u = aserver.USERS[username]
-    t = aserver.issue_token({"username": username, **u}, aserver.CLIENT_ID, scope or SCOPES[u["role"]])
+    t = aserver.issue_token({"username": username, **u}, client_for(u["role"]), scope or SCOPES[u["role"]])
     p, _ = verify(t)
     return p, t

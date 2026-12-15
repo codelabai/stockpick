@@ -12,14 +12,14 @@
 | 005 | AI 거버넌스 | AI 생성물 고지, 투자 권유 거부 | `mcp/servers.py` DISCLAIMER · `chat/service.py` | B01~B08, Q11~Q15 |
 | 006~007 | FastAPI·DI | `require(*scopes)` 의존성, Pydantic 입력 검증 | `app/main.py` | `test_api.py` |
 | 008 | SSE | `/runs/stream` 노드 진행 이벤트, A2A `message/stream` | `main.py` `a2a/partner.py` | `test_sse_stream`, `test_stream_and_poll` |
-| 009~010 | OAuth 2.1·OIDC | 인가 코드 + PKCE(S256)·state·nonce, id_token 검증 | `security/aserver.py` `ui/sp_client.py` | `test_pkce_flow_and_reuse` |
+| 009~010 | OAuth 2.1·OIDC·제한 | 인가 코드 + PKCE(S256)·state·nonce, id_token 검증 · 로그인 연속 5회 실패 시 5분 잠금(429) · 계정별 솔트 해시 · 로그인 감사 기록 | `security/aserver.py` `ui/sp_client.py` | `test_pkce_flow_and_reuse` `test_lockout_after_repeated_failures` |
 | 011~012 | PRM·Resource Indicator | `/.well-known/oauth-protected-resource`, aud 바인딩(API·Gateway 분리) | `main.py` `tokens.py` | `test_auth_failures` |
-| 013 | Confused Deputy | Gateway 용 토큰을 API 에, API 토큰을 Gateway 에 넣으면 거부 | `tokens.decode()` | `test_scope_and_unknown` |
+| 013 | Confused Deputy | Gateway 용 토큰을 API 에, API 토큰을 Gateway 에 넣으면 거부 · 입구 분리(고객 앱·편집국 콘솔 클라이언트 — 다른 입구 계정·토큰 거부) | `tokens.decode()` `security/clients.py` | `test_scope_and_unknown` `test_entry_binding_customer_app_vs_desk` |
 | 015 | 대화·캐시 | 문의 챗 멀티턴(직전 종목), 시맨틱 캐시 | `chat/service.py` | `test_multiturn_resolves_stock` |
-| 016 | Step-up | ops:admin(장애 주입)·audit:read(감사) 는 로그인 때 안 받고 403 → 재인가 | `main.py` `ui/sp_staff.py` | `test_ops_requires_scope_and_stepup` |
+| 016 | Step-up | ops:admin(장애 주입)·audit:read(감사) 는 로그인 때 안 받고 403 → 비밀번호 재입력 후 재인가(10분 토큰) | `main.py` `ui/sp_staff.py` | `test_ops_requires_scope_and_stepup` `test_step_up_token_is_short_lived_and_audited` |
 | **017** | **OBO** | **token-exchange**: 사용자·서비스 토큰 → 에이전트 위임 토큰(aud=Gateway, `act`), 승인 토큰(내용 해시) | `aserver.token()` `tokens.exchange()` | `test_exchange_*`, `test_approval_token_binds_hash` |
 | 019·021 | compose·통합 | 인가·제휴사·API·화면 4개 서비스 compose(미검증), 화면이 세 서버 자동 기동 | `docker-compose.yml` `ui/app.py boot_api` | 화면 캡처 |
-| 022 | 인증 실패 | 인가 실패 시험 13종 | `eval/run_eval.authz_suite` | 13/13 |
+| 022 | 인증 실패 | 인가 실패 시험 17종(입구 분리·로그인 잠금 포함) | `eval/run_eval.authz_suite` | 17/17 |
 
 ## 지식·RAG (Day023~043) — stockpick-rag 에서 확장
 | Day | 주제 | 적용 | 코드 | 검증 |

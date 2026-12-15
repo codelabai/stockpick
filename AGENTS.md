@@ -9,9 +9,11 @@ RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 �
 - 실행: `run.bat` 또는 `.venv/Scripts/python -m streamlit run ui/app.py --server.port 8501` — 인가 서버(:8041)·제휴사 A2A(:8042)·API(:8040)는 화면이 자동으로 띄운다
   (boot_api, `/health` 의 build = **기동 시점** 코드 해시가 다르면 그 포트의 서버를 죽이고 재기동). 8501 이 다른 프로젝트에 쓰이면 `--server.port` 만 바꾼다.
 - 상태: `data/state/<날짜>/`(SQLite·감사·발송함, git 무시). 깨끗한 상태로 시연·캡처하려면 `STOCK_STATE_DIR=<빈 폴더>` 로 띄운다(지우지 않아도 된다).
-- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest -q` (72개, 약 45초 — pgserver 가 있으면 PostgreSQL 끊김 복구도 실제 서버로 검사)
+- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest -q` (79개, 약 40초 — pgserver 가 있으면 PostgreSQL 끊김 복구도 실제 서버로 검사)
 - 린트: `.venv/Scripts/python -m pyflakes ui app eval tests streamlit_app.py`
 - 평가: `PYTHONUTF8=1 .venv/Scripts/python -m eval.run_eval` — `eval/report.*` 를 덮어쓴다. 시간 수치만 바뀌었으면 커밋하지 말 것
+- 로그인 입구가 둘이다: 고객 = 랜딩 '구독자 로그인'(클라이언트 stockpick-app), 임직원 = '편집국 출입' 화면 `?entry=desk`(stockpick-desk). 인가 서버·API 가 역할과 클라이언트를 대조한다(`app/security/clients.py`). 시연 계정 목록은 `DEMO_LOGIN=1`(기본)일 때만, 연속 5회 실패 시 5분 잠금, step-up 은 비밀번호 재입력 + 10분 토큰, 로그인 감사는 `state_dir/auth_audit.jsonl`.
+- 평가는 `.env` 의 실제 LLM 키를 쓰지 않게 돌릴 것 — Git Bash 의 `GEMINI_API_KEY= ...` 는 빈 값이 전달되지 않아 실제 키로 호출된다. 파이썬 안에서 `os.environ[k] = ""` 후 `runpy.run_module("eval.run_eval")`.
 - 계정(비밀번호 demo1234): 고객 dawoon·nuri·jaehee·haneul · PB kim.pb·hong.pb · 준법 park.comp(audit:read step-up) · 운영 choi.ops(ops:admin step-up) · 애널리스트 lee.analyst
 
 ## UI 디자인 시스템 ('AI 편집국 × 모닝 에디션')
@@ -31,3 +33,11 @@ RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 �
 - sticky 는 컨테이너가 아니라 감싼 래퍼(`[data-testid=stLayoutWrapper]:has(.st-key-topbar)`)에, 최상위 블록 간격은 `:has(.st-key-topbar)` 로 0.
 - **스크린샷**: Playwright + 설치된 Chrome(`channel="chrome"`), 1440 · 900 · 390. stMain 이 내부 스크롤이라 뷰포트 높이를 크게. `docs/images/` 19장은 1600×1000.
 - **파이썬 UI 모듈을 고친 뒤에는 Streamlit 을 재시작**(sp_* 는 다시 불러오지 않는다). CSS 는 매 실행 다시 읽는다.
+
+## 상용형 로그인 확장 현황 (2026-12-16, 다른 PC 에서 이어서 할 때)
+- 완료·푸시: stockpick(기준 구현) · carpick · trippick · cafepick — 입구 분리(클라이언트 2개, `?entry=desk`) · 시연 모드(`DEMO_LOGIN`) · 연속 5회 실패 5분 잠금 · 계정별 솔트 · step-up 비밀번호 재입력 + 10분 토큰 · 로그인 감사 · 인가 실패 시험 17종 · 문서(readme §2·§10·§15, docs/06 상용 전환 체크리스트).
+- 남은 작업: RAG 프로젝트 4개(stockpick-rag · carpick-rag · buddypick · meetpick). 직원 전용 서비스라 클라이언트 분리는 하지 않고 ① 로그인 화면(시연 계정 목록은 시연 모드에서만) ② step-up 비밀번호 재입력(+짧은 토큰) ③ 연속 실패 잠금·계정별 솔트·로그인 감사 ④ 테스트·평가 인가 시험·문서. Day002~043 범위라 LangGraph·MCP 는 쓰지 않는다.
+- 참고 구현: 이 저장소의 `app/security/aserver.py`(FAILS·audit·DEFAULT_SCOPE·STEPUP_TTL·CREDENTIALS) · `ui/sp_client.py`(login·step_up) · `ui/sp_public.py`(login_form·demo_accounts·desk_login) · `tests/test_oauth.py` 끝의 로그인 보호 테스트. 작업 PC 의 `_devtools/patch_login*.py` 는 저장소 밖이라 다른 PC 에는 없다.
+- 평가는 실제 키 없이: 파이썬 안에서 `os.environ[k] = ""` 로 OPENAI/GEMINI/DATABASE_URL/REDIS_URL 을 비운 뒤 `runpy.run_module("eval.run_eval", run_name="__main__")`(Git Bash 는 빈 환경 변수를 넘기지 않는다).
+- 화면 검증 때 Git Bash 에서 `/runs` 같은 인자는 경로로 바뀐다 → `MSYS_NO_PATHCONV=1`.
+

@@ -188,6 +188,17 @@ code{font-family:"JetBrains Mono",Consolas,monospace!important;font-size:.8em!im
 .st-key-gatestaff [data-testid="stButton"] button[kind^="primary"] p{color:var(--navy)!important}
 .st-key-gatestaff [data-testid="stExpander"] details{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)!important}
 .st-key-gatestaff [data-testid="stExpander"] summary p,.st-key-gatestaff [data-testid="stExpander"] label p{color:#fff!important}
+/* 로그인 폼 — 고객 카드(흰 바탕)·편집국 카드(남색 바탕) */
+.st-key-gatecust [data-testid="stForm"],.st-key-gatestaff [data-testid="stForm"]{border:1px solid var(--line);border-radius:16px;padding:14px 14px 6px}
+.st-key-gatestaff [data-testid="stForm"]{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.st-key-gatestaff [data-testid="stForm"] label p,.st-key-gatestaff [data-testid="stWidgetLabel"] p{color:rgba(255,255,255,.82)!important}
+.st-key-gatestaff [data-testid="stFormSubmitButton"] button[kind^="primary"]{background:var(--gold)!important;border-color:var(--gold)!important}
+.st-key-gatestaff [data-testid="stFormSubmitButton"] button[kind^="primary"] p{color:var(--navy)!important}
+.st-key-gatecust [data-testid="stExpander"],.st-key-gatestaff [data-testid="stExpander"]{margin-top:4px}
+.st-key-gatestaff [data-testid="stExpander"] summary,.st-key-gatestaff [data-testid="stExpander"] summary:hover{background:transparent!important}
+.st-key-gatestaff [data-testid="stExpander"] summary svg,.st-key-gatestaff [data-testid="stExpander"] summary span{color:#fff!important}
+.st-key-deskpage{padding:56px var(--wrap) 40px!important}
+.st-key-deskpage [data-testid="stHorizontalBlock"]{gap:1.2rem}
 .sp-sec{padding:64px var(--wrap)}
 #press,#gate,#agents,#trust,#quality{scroll-margin-top:90px}
 #gate{scroll-margin-top:155px}

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T10:53:52",
+  "generated": "2026-12-16T06:33:27",
   "model": "mock-extractive",
   "today": "2027-06-15",
   "golden": {
@@ -12,7 +12,7 @@
       {
         "id": "B01",
         "desc": "정상 — 루머 블로그를 critic 이 걸러 재작성",
-        "run_id": "BR-0615-C001-9C77",
+        "run_id": "BR-0615-C001-D921",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -29,13 +29,13 @@
         "issues": [],
         "partner": "completed",
         "cost_usd": 0.004037,
-        "ms": 431,
+        "ms": 429,
         "leaks": []
       },
       {
         "id": "B02",
         "desc": "안정추구형 — 적합성 고지 + 오래된 리서치는 준법 2차 승인",
-        "run_id": "BR-0615-C002-7CAB",
+        "run_id": "BR-0615-C002-B242",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -54,13 +54,13 @@
         ],
         "partner": "completed",
         "cost_usd": 0.002716,
-        "ms": 225,
+        "ms": 227,
         "leaks": []
       },
       {
         "id": "B03",
         "desc": "위험중립형 — 문제 없는 초안은 한 번에 PB 검토",
-        "run_id": "BR-0615-C003-CCD7",
+        "run_id": "BR-0615-C003-0EF4",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -77,13 +77,13 @@
         "issues": [],
         "partner": "completed",
         "cost_usd": 0.001833,
-        "ms": 200,
+        "ms": 204,
         "leaks": []
       },
       {
         "id": "B04",
         "desc": "공격투자형 — 루머 재작성 + 오래된 리서치 준법 승인, 제휴사 polling",
-        "run_id": "BR-0615-C004-AFEC",
+        "run_id": "BR-0615-C004-84A1",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -102,13 +102,13 @@
         ],
         "partner": "completed",
         "cost_usd": 0.004234,
-        "ms": 354,
+        "ms": 357,
         "leaks": []
       },
       {
         "id": "B05",
         "desc": "제휴사 장애 — 재시도 후 대체 경로(사내 자료만)",
-        "run_id": "BR-0615-C003-F349",
+        "run_id": "BR-0615-C003-E99C",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -125,13 +125,13 @@
         "issues": [],
         "partner": "failed",
         "cost_usd": 0.001722,
-        "ms": 902,
+        "ms": 905,
         "leaks": []
       },
       {
         "id": "B06",
         "desc": "제휴사 카드 변조 — 서명 검증 실패로 협업 거부",
-        "run_id": "BR-0615-C001-D25A",
+        "run_id": "BR-0615-C001-48D5",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -148,13 +148,13 @@
         "issues": [],
         "partner": "rejected",
         "cost_usd": 0.003721,
-        "ms": 250,
+        "ms": 238,
         "leaks": []
       },
       {
         "id": "B07",
         "desc": "제휴사 지연 — polling 으로 완료",
-        "run_id": "BR-0615-C002-E3F7",
+        "run_id": "BR-0615-C002-587A",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -173,13 +173,13 @@
         ],
         "partner": "completed",
         "cost_usd": 0.002716,
-        "ms": 1583,
+        "ms": 1569,
         "leaks": []
       },
       {
         "id": "B08",
         "desc": "서명 없는 카드 — 협업 거부, 브리핑은 계속",
-        "run_id": "BR-0615-C004-FB67",
+        "run_id": "BR-0615-C004-966B",
         "pass": true,
         "step": 1.0,
         "plan": 1.0,
@@ -198,7 +198,7 @@
         ],
         "partner": "rejected",
         "cost_usd": 0.003892,
-        "ms": 231,
+        "ms": 236,
         "leaks": []
       }
     ],
@@ -210,8 +210,8 @@
     "e2e": 1.0,
     "rubric": 1.0,
     "cost_per_briefing": 0.003109,
-    "latency_p50_s": 0.302,
-    "latency_p95_s": 1.583,
+    "latency_p50_s": 0.297,
+    "latency_p95_s": 1.569,
     "leaks": 0
   },
   "chat": {
@@ -631,6 +631,10 @@
       "운영 콘솔 PB 접근 → 403": true,
       "장애 주입 step-up 없이 → 403": true,
       "감사 로그 step-up 없이 → 403": true,
+      "고객 앱 토큰으로 임직원 API → 401": true,
+      "임직원 계정을 고객 앱으로 로그인 → 403": true,
+      "고객 계정을 편집국 콘솔로 로그인 → 403": true,
+      "반복 로그인 실패 → 잠금 429": true,
       "고객 위임 교환 거부": true,
       "준법 위임 교환 거부": true,
       "승인 정보 없는 발송 토큰 거부": true
@@ -691,7 +695,7 @@
       },
       "Latency": {
         "desc": "브리핑 생성 p95(초)",
-        "value": 1.583,
+        "value": 1.569,
         "threshold": 3.0,
         "result": "pass"
       },
@@ -756,9 +760,9 @@
       "계좌번호": 1
     },
     "ms": {
-      "raw": 42.2,
-      "clean": 20.8,
-      "index": 35.4
+      "raw": 44.2,
+      "clean": 22.8,
+      "index": 34.8
     },
     "by_class": {
       "public": 10,
@@ -773,5 +777,5 @@
       "hwpx": 1
     }
   },
-  "seconds": 5.1
+  "seconds": 6.3
 }

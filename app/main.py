@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 
 from .config import ROOT, settings
 from .domain import CLASS_LABEL, CLASS_RANK, ROLE_LABEL, Principal, can_access_customer, customers, data, stock_name, stocks, visible_customers
+from .security.clients import client_for
 from .security.ratelimit import TokenBucket
 from .security.tokens import TokenError, verify
 
@@ -129,7 +130,9 @@ def require(*scopes: str):
         if cred is None:
             raise oauth_challenge(TokenError("invalid_token", "Bearer 토큰이 필요합니다"), prm_url)
         try:
-            p, _ = verify(cred.credentials, set(scopes))
+            p, claims = verify(cred.credentials, set(scopes))
+            if p.role != "service" and claims.get("client_id") != client_for(p.role):   # 고객 앱 토큰으로 임직원 API 를 못 쓴다(그 반대도)
+                raise TokenError("invalid_token", "이 로그인 창용으로 발급된 토큰이 아닙니다(client 불일치)")
         except TokenError as e:
             raise oauth_challenge(e, prm_url) from e
         if not bucket.allow(p.username):
@@ -501,12 +504,14 @@ def ops_graph(c: Caller = Depends(require("briefing:read"))):
 
 @app.get("/audit")
 def audit(c: Caller = Depends(require("audit:read"))):
-    """준법 감사(step-up): 승인·반려 기록과 Gateway 감사 로그."""
+    """준법 감사(step-up): 승인·반려 기록, Gateway 감사 로그, 로그인·권한 상승 기록(인가 서버가 남긴 파일)."""
     from .agents.runner import STORE
     from .gateway.gateway import gateway
+    from .security.aserver import recent_audit
     rows = STORE.list(None)
     decisions = [{"run_id": r["run_id"], "customer_id": r["customer_id"], **e} for r in rows for e in r["log"]]
-    return {"decisions": decisions, "gateway": gateway().audit[-100:][::-1], "security_events": gateway().security_events[::-1]}
+    return {"decisions": decisions, "gateway": gateway().audit[-100:][::-1], "security_events": gateway().security_events[::-1],
+            "auth": recent_audit()}
 
 
 # ---------------------------------------------------------------- A2A 웹훅 수신

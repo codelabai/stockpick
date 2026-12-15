@@ -9,7 +9,7 @@ import json
 import httpx
 import streamlit as st
 
-from sp_client import API, api, detail_of, get, ss, step_up
+from sp_client import API, DEMO, DEMO_PASSWORD, api, detail_of, get, ss, step_up
 from sp_frame import footer, topbar
 from sp_kit import (REF_RE, STATUS_TONE, avatar, callout, card_head, checklist, chg, edition, empty_state, esc, gate_value, graph_svg, hbars, icon, kdate,
                     kpi, kpis, nav_icons, page_head, pill, press_line, ref_table, show, stagebar, tbl, timeline, waterfall, won)
@@ -276,14 +276,23 @@ def page_trace(page: str) -> None:
 
 
 # ======================================================================= 감사 로그 (step-up)
+def stepup_form(scope: str, key: str) -> None:
+    """권한 상승은 비밀번호를 다시 입력받는다(Day016) — 로그인해 둔 화면을 다른 사람이 쓰더라도 민감 권한은 받지 못하게."""
+    with st.form(f"stepup_{key}"):
+        pw = st.text_input(f"비밀번호 다시 입력 — {scope} 권한 상승(10분 유효)", type="password",
+                           placeholder=f"시연 모드 비밀번호 {DEMO_PASSWORD}" if DEMO else "")
+        if st.form_submit_button(f"권한 상승 ({scope})", type="primary", icon=":material/verified_user:") and step_up(pw):
+            ss.need_stepup = False
+            st.rerun()
+
+
 def page_audit(page: str) -> None:
     show(page_head("감사 로그", "승인·반려 기록과 Gateway Tool 호출 감사. 로그인 때는 받지 않는 audit:read 권한이 필요해요(step-up).", "AUDIT", "fa-user-shield"))
     r = api("GET", "/audit")
     if r.status_code == 403:
         show(callout("stop", "권한이 더 필요해요 · 403 insufficient_scope",
                      f"<div class='break-all font-mono text-[.7rem] text-sub'>WWW-Authenticate: {esc(r.headers.get('www-authenticate', ''))}</div>"))
-        if st.button("권한 상승 요청 (audit:read)", type="primary", icon=":material/verified_user:"):
-            step_up()
+        stepup_form("audit:read", "audit")
         return
     if r.status_code != 200:
         show(callout("stop", f"조회 실패 · {r.status_code}", esc(detail_of(r))))
@@ -293,7 +302,20 @@ def page_audit(page: str) -> None:
         show(card_head("승인·반려 기록", "fa-gavel", tone="gold") + tbl(["시각", "실행", "단계", "동작", "누가", "메모"], [
             [esc(x.get("ts", "")), f"<code>{esc(x['run_id'])}</code>", esc(x.get("stage", "")), esc(x.get("action", "")), esc(x.get("by", "")), esc(x.get("comment", ""))]
             for x in a["decisions"][:60]]))
+    auth_table(a.get("auth", [])[:60])
     audit_table(a["gateway"][:60])
+
+
+AUTH_EVENT = {"login": ("로그인", "ok"), "step_up": ("권한 상승", "violet"), "login_failed": ("실패", "warn"),
+              "login_locked": ("잠금 중 시도", "up"), "login_wrong_entry": ("다른 입구", "up")}
+
+
+def auth_table(rows: list[dict]) -> None:
+    """인가 서버가 남긴 로그인·권한 상승 기록(비밀번호·토큰은 남기지 않는다)."""
+    with st.container(key="card_authaudit"):
+        show(card_head("로그인 · 권한 상승 기록", "fa-key", pill("인가 서버", "outline")) + tbl(["시각", "아이디", "이벤트", "로그인 창", "내용"], [
+            [esc(x["ts"]), esc(x["user"]), pill(*AUTH_EVENT.get(x["event"], (x["event"], "gray"))), f"<code>{esc(x.get('client', ''))}</code>",
+             esc(x.get("scope", "")) + (pill("이번 실패로 잠김", "up") if x.get("locked") else "")] for x in rows]))
 
 
 def audit_table(rows: list[dict]) -> None:
@@ -420,9 +442,7 @@ def page_a2a(page: str) -> None:
             st.rerun()
         if ss.need_stepup:
             show(callout("stop", "403 insufficient_scope", "장애 주입·전환은 로그인 때 받지 않은 ops:admin 권한이 필요해요."))
-            if st.button("권한 상승 요청 (ops:admin)", icon=":material/verified_user:"):
-                ss.need_stepup = False
-                step_up()
+            stepup_form("ops:admin", "a2a")
     with st.container(key="card_a2acalls"):
         show(card_head("최근 위임", "fa-clock-rotate-left") + tbl(["시각", "방식", "결과", "시도", "대기(백오프)", "이벤트", "서킷", "ms"], [
             [esc(x["ts"]), esc(x["mode"]), pill(x["status"], "ok" if x["status"] == "completed" else "up") + f" <span class='text-muted'>{esc(x.get('error', ''))}</span>",

@@ -1,6 +1,6 @@
 """랜딩·로그인(로그인 전) — 새벽 도심 히어로 + 시세 전광판 + 조간 제작 라인 + 구독자/편집국 출입 + 편집국 구성 · 사고 방지 · 품질.
 
-순서: 고정 상단바(전광판 · 브랜드 · 앵커) → 히어로 → 조간 제작 라인 → 출입(고객 4명 · 임직원 5명 · 직접 로그인)
+순서: 고정 상단바(전광판 · 브랜드 · 앵커) → 히어로 → 조간 제작 라인 → 출입(고객 로그인 · 편집국 출입 안내, 시연 모드면 시연 계정)
      → 편집국 구성(에이전트 · MCP · A2A · Gateway) → 사고를 막는 장치 → Release Gate → 푸터
 """
 from __future__ import annotations
@@ -9,9 +9,10 @@ import json
 
 import streamlit as st
 
-from sp_client import CUSTOMERS, ROOT, STAFF, direct_login, do_login, public, ss
+from sp_client import CUSTOMERS, DEMO, DEMO_PASSWORD, ROOT, STAFF, login, public, ss
 from sp_kit import avatar, brand, esc, gate_value, icon, kdate, pill, press_line, show, ticker_html, totop, unsplash
 
+LOCK_HINT = "5회 연속 실패 시 5분 잠금"
 AGENTS = [("fa-sitemap", "plan", "포트폴리오·시세로 종목을 등락 순으로 정렬하고 작업 목록을 세운다", "navy"),
           ("fa-book-open", "analyst ×N", "사내 리서치 중 고객 공개 등급만 검색(knowledge MCP)", "down"),
           ("fa-satellite-dish", "scout ×N", "시세·외부 뉴스 수집 — 외부 데이터는 정화 후 '외부' 표시(market MCP)", "violet"),
@@ -73,7 +74,7 @@ def hero(ov: dict) -> None:
         "<p class='mb-0 mt-5 max-w-xl text-[1rem] leading-[1.85] text-white/75'>여러 AI 에이전트가 밤사이 시세·뉴스·사내 리서치·제휴사 전망을 취재해 초안을 쓰고, "
         "critic 이 근거·숫자·준법·정보교류차단을 교열합니다. <b class='text-white'>담당 PB(필요하면 준법감시인까지)가 승인한 지면만</b> 고객 앱·알림톡으로 발행돼요.</p>"
         f"<div class='mt-8 flex flex-wrap gap-3'><a href='#gate' class='sp-btn gold'>{icon('fa-mobile-screen')}고객 앱으로 입장</a>"
-        f"<a href='#gate' class='sp-btn ghost'>{icon('fa-id-card')}편집국(임직원) 출입</a></div>"
+        f"<a href='?entry=desk' target='_self' class='sp-btn ghost'>{icon('fa-id-card')}편집국(임직원) 출입</a></div>"
         "<div class='mt-9 grid max-w-xl grid-cols-2 gap-4 border-0 border-t border-solid border-white/10 pt-6 sm:grid-cols-4'>"
         f"<div><b class='block font-mono text-[1.7rem] leading-none text-white'>{ov.get('agents', 7)}</b><span class='text-[.74rem] text-white/55'>협업 에이전트</span></div>"
         f"<div><b class='block font-mono text-[1.7rem] leading-none text-white'>{ov.get('mcp_servers', 5)}+1</b><span class='text-[.74rem] text-white/55'>MCP 서버 + A2A</span></div>"
@@ -97,12 +98,15 @@ def hero(ov: dict) -> None:
 
 
 def gate(ov: dict) -> None:
+    """입구: 고객은 여기서 로그인하고, 임직원은 별도 '편집국 출입' 화면으로 간다(상용 서비스처럼 입구를 나눈다).
+    시연 모드(DEMO_LOGIN, 기본 켜짐)에서만 시연 계정 목록이 펼침 칸에 보인다 — 목록 버튼도 같은 로그인 경로를 탄다."""
     with st.container(key="gate"):
+        note = (f" 지금은 <b class='text-ink'>시연 모드</b>라 시연 계정으로 바로 들어갈 수 있어요(비밀번호 {esc(DEMO_PASSWORD)})." if DEMO else "")
         show("<div id='gate' class='mx-auto mb-4 max-w-3xl text-center'>"
              f"<div class='sp-eyebrow justify-center'>{icon('fa-right-to-bracket')}ENTER</div>"
              "<div class='sp-title mt-2 text-[1.7rem] md:text-[2.1rem]'>구독자로, 또는 편집국으로</div>"
-             f"<p class='mb-0 mt-3 text-[.95rem] leading-relaxed text-sub'>{kdate(ov.get('today', '2027-06-15'))} 기준 데이터 · 역할마다 전혀 다른 화면이 열려요. "
-             "비밀번호는 모두 demo1234 이고, 화면 서버가 인가 코드 + PKCE(S256) + OIDC 흐름을 대신 수행해요.</p></div>")
+             f"<p class='mb-0 mt-3 text-[.95rem] leading-relaxed text-sub'>{kdate(ov.get('today', '2027-06-15'))} 기준 데이터 · 고객은 여기서, 임직원은 입구가 다른 "
+             f"편집국 출입 화면에서 로그인해요. 로그인은 인가 코드 + PKCE(S256) + OIDC 흐름이에요.{note}</p></div>")
         if ss.flash:
             st.info(ss.flash, icon=":material/schedule:")
             ss.flash = None
@@ -110,38 +114,77 @@ def gate(ov: dict) -> None:
         with left, st.container(key="gatecust"):
             show("<div class='mb-2 flex items-center justify-between gap-2'><div class='flex items-center gap-2.5'>"
                  f"<span class='sp-ico h-10 w-10 bg-dawn-soft text-dawn-dark'>{icon('fa-mobile-screen')}</span>"
-                 "<div><div class='text-[1.02rem] font-extrabold text-ink'>구독자 · 고객 모바일 앱</div>"
+                 "<div><div class='text-[1.02rem] font-extrabold text-ink'>구독자 로그인 · 고객 모바일 앱</div>"
                  "<div class='text-[.76rem] text-sub'>오늘 브리핑 · 내 종목 · 문의 챗 · 피드백</div></div></div>"
-                 f"{pill('고객 4명', 'dawn')}</div>")
-            for u, name, risk, pb, hold in CUSTOMERS:
-                with st.container(key=f"acct_{u}"):
-                    a, b = st.columns([5, 1.3], vertical_alignment="center")
-                    show(f"<div class='flex items-center gap-3'>{avatar(name, 42)}<div class='min-w-0'><div class='flex flex-wrap items-center gap-1.5'>"
-                         f"<b class='text-[.95rem] text-ink'>{esc(name)}</b>{pill(risk, 'outline')}</div>"
-                         f"<div class='truncate text-[.74rem] text-sub'>{esc(pb)} 담당 · {esc(hold)}</div></div></div>", a)
-                    if b.button("입장", key=f"in_{u}", type="primary", width="stretch") and do_login(u, "customer"):
-                        st.rerun()
+                 f"{pill('고객 전용', 'dawn')}</div>")
+            login_form("app")
+            if DEMO:
+                demo_accounts("app")
         with right, st.container(key="gatestaff"):
-            show("<div class='mb-2 flex items-center justify-between gap-2'><div class='flex items-center gap-2.5'>"
+            show("<div class='mb-3 flex items-center justify-between gap-2'><div class='flex items-center gap-2.5'>"
                  f"<span class='sp-ico h-10 w-10 bg-white/10 text-gold'>{icon('fa-id-card')}</span>"
                  "<div><div class='text-[1.02rem] font-extrabold text-white'>편집국 출입 · 임직원</div>"
                  "<div class='text-[.76rem] text-white/60'>PB 데스크 · 준법 콘솔 · 운영 콘솔 · Lake 콘솔</div></div></div>"
-                 f"{pill('임직원 5명', 'glass')}</div>")
-            tones = {"pb": "gold", "compliance": "violet", "ops": "down", "analyst": "ok"}
-            for u, name, role, title, desc in STAFF:
-                with st.container(key=f"acct_{u}"):
-                    a, b = st.columns([5, 1.3], vertical_alignment="center")
-                    show(f"<div class='flex items-center gap-3'>{avatar(name, 42)}<div class='min-w-0'><div class='flex flex-wrap items-center gap-1.5'>"
-                         f"<b class='text-[.95rem] text-white'>{esc(name)}</b>{pill(title, tones[role])}</div>"
-                         f"<div class='truncate text-[.74rem] text-white/60'>{esc(desc)}</div></div></div>", a)
-                    if b.button("출입", key=f"in_{u}", type="primary", width="stretch") and do_login(u, role):
-                        st.rerun()
-            with st.expander("직접 로그인 · OAuth 2.1 인가 코드 + PKCE", icon=":material/key:"):
-                with st.form("direct"):
-                    uid = st.text_input("아이디", placeholder="kim.pb / dawoon …")
-                    pw = st.text_input("비밀번호", type="password", placeholder="demo1234")
-                    if st.form_submit_button("로그인", type="primary") and direct_login(uid.strip(), pw):
-                        st.rerun()
+                 f"{pill('입구 분리', 'glass')}</div>"
+                 "<ul class='mb-4 mt-0 pl-5 text-[.82rem] leading-[1.8] text-white/75'>"
+                 "<li>임직원 시스템은 고객 앱과 <b class='text-white'>입구가 달라요</b> — 별도 출입 화면에서 회사 계정으로 로그인해요.</li>"
+                 "<li>고객 계정은 편집국에서, 임직원 계정은 고객 앱에서 <b class='text-white'>로그인되지 않아요</b>(인가 서버가 막아요).</li>"
+                 "<li>역할마다 권한이 달라요. 감사 로그·운영 관리처럼 민감한 권한은 비밀번호를 다시 입력해야 10분간 열려요.</li></ul>")
+            if st.button("편집국 출입 화면으로", key="to_desk", type="primary", icon=":material/badge:", width="stretch"):
+                st.query_params["entry"] = "desk"
+                st.rerun()
+
+
+def login_form(entry: str) -> None:
+    with st.form(f"login_{entry}"):
+        uid = st.text_input("아이디", key=f"uid_{entry}", placeholder="dawoon" if entry == "app" else "kim.pb")
+        pw = st.text_input("비밀번호", key=f"pw_{entry}", type="password")
+        if st.form_submit_button("로그인", type="primary", width="stretch") and login(uid.strip(), pw, entry):
+            st.rerun()
+
+
+def demo_accounts(entry: str) -> None:
+    """시연 모드 전용 — 실제 서비스에는 없는 계정 목록. 버튼은 시연 비밀번호로 같은 로그인 경로를 탄다."""
+    dark = entry == "desk"
+    rows = ([(u, name, risk, "outline") for u, name, risk, _pb, _hold in CUSTOMERS] if entry == "app"
+            else [(u, name, title, {"pb": "gold", "compliance": "violet", "ops": "down", "analyst": "ok"}[role]) for u, name, role, title, _ in STAFF])
+    with st.expander(f"시연 계정 {len(rows)}개 — 시연 모드에서만 보여요", icon=":material/science:", expanded=dark):
+        show(f"<div class='mb-1 text-[.74rem] {'text-white/60' if dark else 'text-sub'}'>비밀번호는 모두 {esc(DEMO_PASSWORD)} · 상용 화면에는 이 목록이 없어요(DEMO_LOGIN=0)</div>")
+        for u, name, sub, tone in rows:
+            with st.container(key=f"acct_{u}"):
+                a, b = st.columns([5, 1.3], vertical_alignment="center")
+                show(f"<div class='flex items-center gap-3'>{avatar(name, 36)}<div class='flex min-w-0 flex-wrap items-center gap-1.5'>"
+                     f"<b class='text-[.92rem] {'text-white' if dark else 'text-ink'}'>{esc(name)}</b>{pill(sub, tone)}</div></div>", a)
+                if b.button("입장" if entry == "app" else "출입", key=f"in_{u}", type="primary", width="stretch") and login(u, DEMO_PASSWORD, entry):
+                    st.rerun()
+
+
+def desk_login() -> None:
+    """임직원 전용 출입 화면(?entry=desk). 상용에서는 별도 도메인·사내 SSO·2단계 인증·사내망 제한이 붙는 자리다(docs/06 상용 전환)."""
+    ov = public("/public/overview", {}) or {}
+    with st.container(key="pubnav"):
+        show(ticker_html(ov.get("tape", [])))
+        show("<div class='flex items-center justify-between gap-6 py-2.5' style='padding-left:var(--wrap);padding-right:var(--wrap)'>"
+             f"{brand(34, dark=True, sub='편집국 · 임직원 전용')}{pill('사내 시스템', 'glass', 'fa-building-shield')}</div>")
+    with st.container(key="deskpage"):
+        _, mid, _ = st.columns([1, 1.5, 1])
+        with mid, st.container(key="gatestaff"):
+            show("<div class='mb-3 flex items-center gap-2.5'>"
+                 f"<span class='sp-ico h-10 w-10 bg-white/10 text-gold'>{icon('fa-id-card')}</span>"
+                 "<div><div class='text-[1.1rem] font-extrabold text-white'>편집국 출입</div>"
+                 "<div class='text-[.76rem] text-white/60'>임직원 계정으로 로그인하세요 · 고객 계정은 쓸 수 없어요</div></div></div>")
+            if ss.flash:
+                st.info(ss.flash, icon=":material/schedule:")
+                ss.flash = None
+            login_form("desk")
+            if DEMO:
+                demo_accounts("desk")
+            show("<div class='mt-3 rounded-xl bg-white/5 p-3 text-[.74rem] leading-[1.7] text-white/60'>"
+                 f"{icon('fa-circle-info', 'text-gold')} 로그인 {LOCK_HINT} · 상용 전환 시 사내 SSO(OIDC) · 2단계 인증 · 사내망/VPN 접속 제한을 더해요.</div>")
+        if st.button("고객 화면으로 돌아가기", key="to_app", icon=":material/arrow_back:"):
+            st.query_params.clear()
+            st.rerun()
+    footer()
 
 
 def agents() -> None:

@@ -46,6 +46,10 @@ class Settings:
     morning_batch: str = field(default_factory=lambda: _env("MORNING_BATCH", "07:00"))   # 아침 배치 시각(로컬), 빈 값이면 끔
     scheduler_on: bool = field(default_factory=lambda: _env("STOCK_SCHEDULER", "1") == "1")
     bucket_capacity: int = 20
+    # 로그인 보호(Day010 제한 · Day087) — 연속 실패가 이만큼이면 그 아이디를 잠근다. 시연 비밀번호는 환경 변수로 바꾼다.
+    login_max_fails: int = field(default_factory=lambda: int(_env("LOGIN_MAX_FAILS", "5")))
+    login_lock_sec: int = field(default_factory=lambda: int(_env("LOGIN_LOCK_SEC", "300")))
+    demo_password: str = field(default_factory=lambda: _env("DEMO_PASSWORD", "demo1234"))
     bucket_refill_per_sec: float = 1.0
     gateway_per_min: int = 600              # Gateway 주체별 분당 Tool 호출 한도(브리핑 1건 ≈ 15회, 배치는 고객 수만큼)
     max_revisions: int = 2                  # critic → writer 재작성 상한 (Day104)

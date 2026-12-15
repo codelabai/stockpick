@@ -7,7 +7,7 @@
 ![MCP](https://img.shields.io/badge/MCP-2.3.0%20·%205%20servers-FF5A36?style=flat-square)
 ![A2A](https://img.shields.io/badge/A2A-1.0%20signed%20card-12B76A?style=flat-square)
 ![Release Gate](https://img.shields.io/badge/Release%20Gate-8%2F8-0F1B2D?style=flat-square)
-![Tests](https://img.shields.io/badge/pytest-60%20passed-1f9d6b?style=flat-square)
+![Tests](https://img.shields.io/badge/pytest-79%20passed-1f9d6b?style=flat-square)
 
 > 가상 증권사 **한빛증권**의 고객용 서비스입니다. 매일 아침 여러 AI 에이전트가 고객의 보유 종목에 대해 **시세·뉴스(외부)·사내 리서치·제휴사 업종 전망(A2A)** 을
 > 모아 브리핑 초안을 쓰고 **critic 이 근거·숫자·준법·정보교류차단을 검증**합니다. **담당 PB(필요하면 준법감시인까지)가 승인한 브리핑만** 고객 앱·알림톡으로 나갑니다.
@@ -50,15 +50,18 @@
 | 에이전트 4종 채점 (Day081) | Step 1.0 · Plan 1.0 · E2E 1.0 · Rubric 1.0 |
 | Ragas (문의 챗) | faithfulness 0.957 · answer relevancy 0.917 · context precision 1.0 · context recall 1.0 |
 | 시뮬레이션 (Day084) | 224건 통과율 1.0 · 거부해야 할 질문 거부율 1.0 |
-| 보안 | OWASP LLM Top 10 시나리오 10/10 · 인가 실패 시험 13/13 · 유출 0건 |
+| 보안 | OWASP LLM Top 10 시나리오 10/10 · 인가 실패 시험 17/17 · 유출 0건 |
 | **Release Gate 8종** | **전부 통과** — 비용 $0.0031/건 · 생성 p95 1.58초 · 회귀 0.0 · 산출물 8/8 |
-| 테스트 | pytest **61개** 통과 |
+| 테스트 | pytest **79개** 통과 |
 
 ---
 
 ## 2. 데모
 
 ### 역할마다 다른 플랫폼
+로그인 입구가 둘입니다 — 고객은 랜딩의 **구독자 로그인**, 임직원은 입구가 다른 **편집국 출입** 화면(`?entry=desk`). 다른 입구의 계정은 인가 서버가 거부합니다.
+시연 모드(기본, `DEMO_LOGIN=1`)에서는 각 로그인 화면의 '시연 계정' 펼침 칸에서 바로 들어갈 수 있고, `DEMO_LOGIN=0` 이면 일반 로그인 폼만 보입니다.
+
 | 계정 (비밀번호 `demo1234`) | 화면 | 할 수 있는 일 |
 |---|---|---|
 | `dawoon` 정다운 · `nuri` 강누리 · `jaehee` 윤재희 · `haneul` 서하늘 | **고객 모바일 앱** | 오늘 브리핑(근거 번호 마우스오버 = 출처·원문) · 내 종목 · 문의 챗 · 피드백 |
@@ -94,7 +97,7 @@
 | **이오리** | 데이터 엔지니어 | Knowledge Lake | 3층 파이프라인(raw→clean→index)·문단 분류·마스킹·OCR 손상 제외, 상대 날짜 데이터 생성기 | `app/lake/` `data/make_data.py` |
 | **박미금** | 검색·보안 엔지니어 | Gateway·권한 | MCP Gateway(신원 주입·관계·승인 해시·출력 정화·Attestation·Poisoning), 정보교류차단 | `app/gateway/` `app/domain.py` |
 | **홍기흥** | 백엔드 엔지니어 | MCP·A2A·인증 | MCP 서버 5종, A2A 클라이언트·제휴사 에이전트(서명·협상·SSE·웹훅·서킷), OAuth+OBO 토큰 교환, API | `app/mcp/` `app/a2a/` `app/security/` `app/main.py` |
-| **최강남** | 프론트엔드 · QA | 화면·평가·운영 | 'AI 편집국' UI(시세 전광판·조간 지면·휴대폰 앱·교정쇄 데스크·터미널 콘솔, Tailwind 반응형), 관측(실행 트리+OTel)·FinOps, 평가 하네스·Release Gate, pytest 61개 | `ui/` `app/ops/` `eval/` `tests/` |
+| **최강남** | 프론트엔드 · QA | 화면·평가·운영 | 'AI 편집국' UI(시세 전광판·조간 지면·휴대폰 앱·교정쇄 데스크·터미널 콘솔, Tailwind 반응형), 관측(실행 트리+OTel)·FinOps, 평가 하네스·Release Gate, pytest 79개 | `ui/` `app/ops/` `eval/` `tests/` |
 
 ---
 
@@ -167,7 +170,7 @@ flowchart LR
 | 화면 | 디자인 |
 |---|---|
 | 공통 | 모든 화면 맨 위에 **시세 전광판**(지수·종목 전일 종가, `/public/overview` 의 공개 시장 정보)이 흐르는 고정 상단바 |
-| 랜딩 | 새벽 도심(Unsplash) 히어로 위에 잠금화면 알림·critic 반려·승인 토큰 카드 → **조간 제작 라인 7단계** → 구독자(고객 4명)·편집국 출입(임직원 5명)·직접 로그인 → 편집국 구성(에이전트 7 · MCP 5 · Gateway) → 사고를 막는 장치 → Release Gate 8종 |
+| 랜딩 | 새벽 도심(Unsplash) 히어로 위에 잠금화면 알림·critic 반려·승인 토큰 카드 → **조간 제작 라인 7단계** → 구독자 로그인 · 편집국 출입 안내(시연 모드면 시연 계정) → 편집국 구성(에이전트 7 · MCP 5 · Gateway) → 사고를 막는 장치 → Release Gate 8종 |
 | 고객 | **휴대폰 프레임** 속 앱(상태 표시줄·하단 탭바 = st.radio + Font Awesome). 브리핑은 **조간 지면**(Playfair Display 제호 · 명조 헤드라인 · 오늘의 요약 · 종목 카드 · 스파크라인 · 근거 칩), 양옆에 '이 지면이 만들어진 과정'과 잠금화면 알림·근거 구성 |
 | PB | 남색 터미널 사이드바 + **교정쇄 데스크 3분할**(대기 카드 · 고객 화면 그대로의 미리보기 · 단계 막대·교열 체크리스트·승인/재작성/반려/직접 수정 · 에이전트 기록) |
 | 준법 · 운영 · Lake | 같은 셸에 역할별 메뉴. 편집국 관제(KPI · 제작 라인 · 최근 실행), LangGraph 도식(지나간 노드 강조)과 워터폴, Gateway·A2A 서킷·비용·Release Gate·Lake 3층 |
@@ -227,7 +230,7 @@ flowchart LR
 ## 9. 테스트 방법과 결과
 
 ```bat
-.venv\Scripts\python -m pytest -q        :: 61 passed (약 15초)
+.venv\Scripts\python -m pytest -q        :: 79 passed (약 40초)
 .venv\Scripts\python -m eval.run_eval    :: 골든셋·채점·Ragas·시뮬레이션·보안·Release Gate (약 6초) → eval/report.md
 ```
 
@@ -250,7 +253,7 @@ flowchart LR
 | 시뮬레이션 (Day084) | 고객 4 × 의도 8 × 표현 변형 7 = 224건, 통과율 1.0 |
 | 평가자 보정 (Day082·083) | 3인 라벨 12건 Fleiss κ 0.748 · LLM judge 위치 편향 0.667 → 순서 바꿔 두 번 판정 1.0 · 평가 질문·프롬프트 중복 0건 |
 | 보안 (Day087) | OWASP LLM Top 10 시나리오 10/10 |
-| 인가 (Day022) | 인가 실패 시험 13/13 |
+| 인가 (Day022) | 인가 실패 시험 17/17 |
 | Release Gate (Day091) | AuthZ 1.0 · RAG Quality 0.957 · Security 1.0 · Data Leak 0 · Cost $0.0031 · Latency 1.58초 · Regression 0.0 · Governance 1.0 → **배포 가능** |
 
 ---
@@ -270,7 +273,8 @@ flowchart LR
 | LLM09 잘못된 정보 | critic 숫자 대조·근거 존재·외부 표시 | 등락률 변조 탐지 |
 | LLM10 무제한 소비 | Gateway 분당 한도, 브리핑·일 예산 라우팅, 재작성 상한 | |
 
-인증: OAuth 2.1 인가 코드 + PKCE(S256) · state·nonce · RS256 · aud(RFC 8707) · PRM(RFC 9728) · client_credentials · token-exchange(RFC 8693, `act` 클레임) · step-up(403 insufficient_scope). 위협 모델: `docs/governance/THREAT_MODEL.md`.
+인증: OAuth 2.1 인가 코드 + PKCE(S256) · state·nonce · RS256 · aud(RFC 8707) · PRM(RFC 9728) · client_credentials · token-exchange(RFC 8693, `act` 클레임) · step-up(403 insufficient_scope).
+로그인 보호(상용 구조): 입구 분리(고객 앱·편집국 콘솔 클라이언트 2개 — 인가 서버가 역할과 입구를 대조하고, API 도 요청마다 토큰의 client 를 확인) · 계정별 솔트 PBKDF2 · 연속 5회 실패 시 5분 잠금(429 + Retry-After) · 권한 상승은 비밀번호 재입력 + 10분짜리 토큰 · 로그인·실패·잠금·권한 상승 감사 기록(준법 콘솔 감사 로그). 위협 모델: `docs/governance/THREAT_MODEL.md`.
 
 ---
 
@@ -338,7 +342,7 @@ stockpick/
 │  └─ main.py     리소스 API · 스케줄러                                                              (홍기흥)
 ├─ data/          make_data.py(상대 날짜 생성기) · raw/ · manifest.json · static/                   (이오리)
 ├─ eval/          run_eval · harness · ragas_lite · golden_briefing/chat · calibration · baseline (최강남 · 김모란)
-├─ tests/         61개                                                                               (최강남)
+├─ tests/         79개                                                                               (최강남)
 ├─ ui/            app(부팅·라우터) · sp_public(랜딩·로그인) · sp_customer(고객 앱) · sp_staff(PB·준법·운영) · sp_frame(상단바)
 │                 sp_client(API·OAuth) · sp_kit(전광판·조간 지면·체크리스트·워터폴) · theme.css · tailwind.*        (최강남)
 └─ docs/          00~06 · governance/(산출물 8종) · images
@@ -354,6 +358,7 @@ stockpick/
 - 동시 배치는 스레드 기반이라 고객이 늘면 느려집니다 → 작업 큐·작업자 프로세스, 체크포인터는 Postgres 로
 - 웹훅 전달은 같은 PC(127.0.0.1)에서만 시험했습니다. Docker 는 **미검증**입니다. PostgreSQL 백엔드는 로컬 PostgreSQL(pgserver)로 원장 upsert·체크포인트 왕복을 확인했고, Redis 백엔드는 fakeredis 로 확인했습니다 — 실제 Neon·Upstash 인스턴스와의 연결은 **미검증**입니다
 - 시세는 직전 거래일 종가 기준이며 장중 변동은 반영하지 않습니다
+- 로그인은 과정 범위(Day009~017·087)까지 상용 구조로 만들었습니다. 고객 2단계 인증·본인확인, 임직원 사내 SSO·2단계 인증, 사내망/VPN 접속 제한, 접속기록 보관 기준은 **미구현**입니다 → `docs/06_배포.md` '상용 전환 체크리스트'
 
 ---
 
