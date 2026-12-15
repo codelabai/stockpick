@@ -350,9 +350,15 @@ def graph_svg(edges: list[dict], active: set[str] | None = None) -> str:
         parts.append(f"<rect x='{x - 52}' y='{y - 16}' width='104' height='32' rx='10' fill='{fill}' stroke='{'#e8a317' if hitl else '#d3d9e4'}' stroke-width='1.4'/>"
                      f"<text x='{x}' y='{y + 4}' text-anchor='middle' font-family='Pretendard Variable,sans-serif' font-size='12' font-weight='700' fill='{txt}'>"
                      f"{esc(LABEL[n])}</text>")
-    parts.append("<text x='18' y='240' font-family='Pretendard Variable,sans-serif' font-size='11' fill='#5b6782'>점선 = 조건 분기 · 금색 테두리 = 사람 승인(interrupt) · "
-                 "초록 = 다른 회사 에이전트(A2A) · 남색 = 이 실행에서 지나간 노드</text></svg>")
-    return "".join(parts)
+    parts.append("</svg>")
+    # 범례는 SVG 밖 HTML 로 — 안에 두면 아래 줄 노드(재작성 요청·PB 수정)와 겹치고, 좁은 화면에서 그래프와 함께 줄어 읽을 수 없다
+    box = "display:inline-block;width:16px;height:10px;border-radius:3px;margin-right:2px;vertical-align:-1px;"
+    legend = (("<i style='display:inline-block;width:18px;border-top:1.6px dashed #8d97ad;margin-right:2px;vertical-align:3px'></i>", "점선 = 조건 분기"),
+              (f"<i style='{box}background:#fdf3dc;border:1.4px solid #e8a317'></i>", "금색 테두리 = 사람 승인(interrupt)"),
+              (f"<i style='{box}background:#e2f6ef;border:1.4px solid #d3d9e4'></i>", "초록 = 다른 회사 에이전트(A2A)"),
+              (f"<i style='{box}background:#0b1730'></i>", "남색 = 이 실행에서 지나간 노드"))
+    chips = "".join(f"<span class='sp-pill bg-white text-sub ring-1 ring-inset ring-line'>{sw}{t}</span>" for sw, t in legend)
+    return "".join(parts) + f"<div class='mt-2 flex flex-wrap gap-1.5'>{chips}</div>"
 
 
 # ---------------------------------------------------------------- 공통 레이아웃 조각
