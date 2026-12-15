@@ -6,7 +6,7 @@ import datetime as dt
 import streamlit as st
 
 from sp_client import STAFF, api, detail_of, get, logout, ss
-from sp_frame import topbar
+from sp_frame import footer, topbar
 from sp_kit import (REF_RE, avatar, callout, chg, edition, esc, icon, kdate, mark_img, nav_icons, pill, show, spark, unsplash, won)
 
 SUGGEST = ["오늘 브리핑 요약해줘", "내 종목 수익률 알려줘", "누리배터리 유상증자 규모는?", "한빛반도체 실적 전망은?", "솔빛바이오 지금 사도 돼?"]
@@ -30,6 +30,7 @@ def customer_view() -> None:
             phone(me, latest, feed)
         with right, st.container(key="custside_r"):
             side_right(me, latest)
+    footer(me)
 
 
 def side_left(me: dict, latest: dict | None) -> None:

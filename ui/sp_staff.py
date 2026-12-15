@@ -10,7 +10,7 @@ import httpx
 import streamlit as st
 
 from sp_client import API, api, detail_of, get, ss, step_up
-from sp_frame import topbar
+from sp_frame import footer, topbar
 from sp_kit import (REF_RE, STATUS_TONE, avatar, callout, card_head, checklist, chg, edition, empty_state, esc, gate_value, graph_svg, hbars, icon, kdate,
                     kpi, kpis, nav_icons, page_head, pill, press_line, ref_table, show, stagebar, tbl, timeline, waterfall, won)
 
@@ -53,6 +53,7 @@ def staff_view() -> None:
             {"승인 큐": page_queue, "준법 큐": page_queue, "전체 실행": page_queue, "내 고객": page_customers, "실행 추적": page_trace,
              "감사 로그": page_audit, "대시보드": page_dashboard, "Gateway · 보안": page_gateway, "A2A 제휴사": page_a2a, "비용": page_costs,
              "품질 · Release Gate": page_quality, "Knowledge Lake": page_lake}[page](page)
+    footer(me)
 
 
 # ======================================================================= 승인 큐 (PB · 준법) — 교정쇄 데스크

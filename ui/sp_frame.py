@@ -1,10 +1,10 @@
-"""로그인 후 공통 틀 — 상단 고정 바(시세 전광판 · 브랜드 · 계정 메뉴). 고객 앱과 임직원 콘솔이 함께 쓴다."""
+"""로그인 후 공통 틀 — 상단 고정 바(시세 전광판 · 브랜드 · 계정 메뉴)와 판권 푸터(맨 위로 버튼). 고객 앱과 임직원 콘솔이 함께 쓴다."""
 from __future__ import annotations
 
 import streamlit as st
 
 from sp_client import logout, public, ss
-from sp_kit import brand, esc, pill, show, ticker_html
+from sp_kit import brand, esc, pill, show, ticker_html, totop
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -24,6 +24,14 @@ def topbar(sub: str, me: dict) -> None:
                  f"{pill(me.get('today') or '', 'glass', 'r:fa-calendar')}</div>")
         with c, st.popover(f"{u['name']} · {me.get('role_label') or u.get('title') or ''}", icon=":material/account_circle:", width="stretch"):
             account_menu(me)
+
+
+def footer(me: dict) -> None:
+    """신문 판권란 모양의 푸터 — 긴 브리핑·콘솔 화면 끝에서 '1면으로'(맨 위로) 돌아간다."""
+    day = f" · 기준일 {esc(me['today'])}" if me.get("today") else ""
+    show(f"<div class='sp-colophon' role='contentinfo'><div class='sp-colophon-in'><div class='sp-colophon-l'>"
+         f"<span class='sp-colophon-mast'>STOCKPICK Morning</span><span>한빛증권(가상) 고객 아침 브리핑{day}</span>"
+         f"<span>모든 회사·인물·시세·뉴스는 교육용 가상 데이터이며 투자 권유가 아닙니다</span></div>{totop()}</div></div>")
 
 
 def account_menu(me: dict) -> None:
