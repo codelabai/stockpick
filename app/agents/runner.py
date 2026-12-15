@@ -43,7 +43,7 @@ def _make_checkpointer(database_url: str | None = None):
             from psycopg.rows import dict_row
             from psycopg_pool import ConnectionPool
             pool = ConnectionPool(url, min_size=1, max_size=4, timeout=10, open=True, check=ConnectionPool.check_connection,
-                                  kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row, "connect_timeout": 5})
+                                  kwargs={"autocommit": True, "prepare_threshold": None, "row_factory": dict_row, "connect_timeout": 5})
             saver = PostgresSaver(pool)
             saver.setup()
             logging.getLogger(__name__).info("LangGraph 체크포인터: PostgreSQL")
