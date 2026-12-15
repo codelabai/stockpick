@@ -185,6 +185,7 @@ class PgStore(Store):
             if self.conn.closed:
                 self.conn = self._connect()
                 return fn()
+            self.conn.rollback()        # 실패한 트랜잭션을 남기면 이후 모든 질의가 InFailedSqlTransaction 으로 막힌다
             raise
 
     def _exec(self, q: str, args=()) -> None:

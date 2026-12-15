@@ -101,6 +101,8 @@ def page_queue(page: str) -> None:
         return
     v = get(f"/runs/{ss.sel}")
     if not v:
+        with qc:
+            show(callout("stop", "교정쇄를 불러오지 못했어요", "잠시 뒤 다시 열어 보세요. 계속되면 운영 콘솔에서 API·DB 상태를 확인하세요."))
         return
     d, refs = v.get("draft"), v.get("refs", {})
     with qc, st.container(key="qpreview"):

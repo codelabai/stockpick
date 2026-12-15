@@ -9,7 +9,7 @@ RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 �
 - 실행: `run.bat` 또는 `.venv/Scripts/python -m streamlit run ui/app.py --server.port 8501` — 인가 서버(:8041)·제휴사 A2A(:8042)·API(:8040)는 화면이 자동으로 띄운다
   (boot_api, `/health` 의 build = **기동 시점** 코드 해시가 다르면 그 포트의 서버를 죽이고 재기동). 8501 이 다른 프로젝트에 쓰이면 `--server.port` 만 바꾼다.
 - 상태: `data/state/<날짜>/`(SQLite·감사·발송함, git 무시). 깨끗한 상태로 시연·캡처하려면 `STOCK_STATE_DIR=<빈 폴더>` 로 띄운다(지우지 않아도 된다).
-- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest -q` (71개, 약 30초)
+- 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest -q` (72개, 약 45초 — pgserver 가 있으면 PostgreSQL 끊김 복구도 실제 서버로 검사)
 - 린트: `.venv/Scripts/python -m pyflakes ui app eval tests streamlit_app.py`
 - 평가: `PYTHONUTF8=1 .venv/Scripts/python -m eval.run_eval` — `eval/report.*` 를 덮어쓴다. 시간 수치만 바뀌었으면 커밋하지 말 것
 - 계정(비밀번호 demo1234): 고객 dawoon·nuri·jaehee·haneul · PB kim.pb·hong.pb · 준법 park.comp(audit:read step-up) · 운영 choi.ops(ops:admin step-up) · 애널리스트 lee.analyst

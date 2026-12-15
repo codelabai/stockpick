@@ -37,6 +37,33 @@ def test_checkpointer_falls_back_to_sqlite_when_postgres_unreachable():
         object.__setattr__(settings, "database_url", original)
 
 
+def test_postgres_backends_recover_after_server_drops_connections(tmp_path):
+    """Neon 이 유휴 컴퓨트를 멈추며 연결을 끊은 뒤에도 원장·체크포인터가 다시 접속해야 한다(라이브 교정쇄 공백 회귀).
+
+    pgserver(내장 PostgreSQL)가 설치된 환경에서만 실제 서버로 검사한다."""
+    import psycopg
+    import pytest
+    pgserver = pytest.importorskip("pgserver")
+    from app.agents.runner import _make_checkpointer
+    srv = pgserver.get_server(tmp_path / "pg", cleanup_mode="stop")
+    uri = srv.get_uri()
+    st, saver = make_store(database_url=uri), _make_checkpointer(uri)
+    assert st.backend == "postgres" and type(saver).__name__ == "PostgresSaver"
+    cfg = {"configurable": {"thread_id": "BR-drop", "checkpoint_ns": ""}}
+    assert saver.get_tuple(cfg) is None and st.list(None, None) == []
+    with psycopg.connect(uri, autocommit=True) as c:
+        c.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND datname = current_database()")
+    assert saver.get_tuple(cfg) is None                     # 예전에는 OperationalError 가 영구히 났다
+    assert st.list(None, None) == []
+    try:
+        st._all("SELECT nope FROM runs")                      # 질의 오류 뒤에도 트랜잭션이 막히지 않아야 한다
+    except psycopg.Error:
+        pass
+    assert st.list(None, None) == []
+    saver.conn.close()
+    st.conn.close()
+
+
 # ------------------------------------------------------------------ Redis(Upstash) — 챗 캐시·대화 상태
 def test_chat_stores_default_to_memory_without_redis_url():
     cache, history = make_chat_stores(redis_url="")
