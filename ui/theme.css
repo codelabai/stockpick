@@ -36,10 +36,10 @@ code{font-family:"JetBrains Mono",Consolas,monospace!important;font-size:.8em!im
   background:#fff;min-height:40px;transition:transform .15s ease,box-shadow .15s ease,background .15s ease,border-color .15s ease;box-shadow:0 1px 2px rgba(11,23,48,.05)}
 [data-testid="stButton"] button p,[data-testid="stFormSubmitButton"] button p{font-weight:700}
 [data-testid="stButton"] button:hover{border-color:var(--gold)!important;color:var(--gold-d)!important;transform:translateY(-1px)}
-[data-testid="stButton"] button[kind="primary"],[data-testid="stFormSubmitButton"] button[kind="primary"]{background:var(--navy)!important;border-color:var(--navy)!important;
+[data-testid="stButton"] button[kind^="primary"],[data-testid="stFormSubmitButton"] button[kind^="primary"]{background:var(--navy)!important;border-color:var(--navy)!important;
   box-shadow:0 10px 24px -12px rgba(11,23,48,.9)}
-[data-testid="stButton"] button[kind="primary"]:hover,[data-testid="stFormSubmitButton"] button[kind="primary"]:hover{background:var(--navy3)!important;border-color:var(--navy3)!important}
-[data-testid="stButton"] button[kind="primary"] p,[data-testid="stFormSubmitButton"] button[kind="primary"] p{color:#fff!important;font-weight:800}
+[data-testid="stButton"] button[kind^="primary"]:hover,[data-testid="stFormSubmitButton"] button[kind^="primary"]:hover{background:var(--navy3)!important;border-color:var(--navy3)!important}
+[data-testid="stButton"] button[kind^="primary"] p,[data-testid="stFormSubmitButton"] button[kind^="primary"] p{color:#fff!important;font-weight:800}
 [data-testid="stButton"] button:disabled{opacity:.45;transform:none}
 [data-testid="stExpander"] details{border:1px solid var(--line)!important;border-radius:14px!important;background:#fff}
 [data-testid="stExpander"] summary{font-weight:700}
@@ -184,8 +184,8 @@ code{font-family:"JetBrains Mono",Consolas,monospace!important;font-size:.8em!im
 [class*="st-key-acct_"] [data-testid="stHorizontalBlock"]{align-items:center;flex-wrap:nowrap!important}
 [class*="st-key-acct_"] [data-testid="stColumn"]:first-child{flex:1 1 auto!important;min-width:0!important}
 [class*="st-key-acct_"] [data-testid="stColumn"]:last-child{flex:0 0 84px!important;min-width:84px!important}
-.st-key-gatestaff [data-testid="stButton"] button[kind="primary"]{background:var(--gold)!important;border-color:var(--gold)!important;box-shadow:0 10px 24px -12px rgba(232,163,23,.9)}
-.st-key-gatestaff [data-testid="stButton"] button[kind="primary"] p{color:var(--navy)!important}
+.st-key-gatestaff [data-testid="stButton"] button[kind^="primary"]{background:var(--gold)!important;border-color:var(--gold)!important;box-shadow:0 10px 24px -12px rgba(232,163,23,.9)}
+.st-key-gatestaff [data-testid="stButton"] button[kind^="primary"] p{color:var(--navy)!important}
 .st-key-gatestaff [data-testid="stExpander"] details{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)!important}
 .st-key-gatestaff [data-testid="stExpander"] summary p,.st-key-gatestaff [data-testid="stExpander"] label p{color:#fff!important}
 .sp-sec{padding:64px var(--wrap)}
