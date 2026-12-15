@@ -284,3 +284,17 @@ code{font-family:"JetBrains Mono",Consolas,monospace!important;font-size:.8em!im
   .st-key-phone{border-width:6px;border-radius:30px}
   .wf .row{grid-template-columns:120px 1fr 52px}
 }
+
+[data-testid="stElementContainer"]:has(#totop-js) { display: none; }
+/* ---------- 맨 위로 — 조간신문 1면으로 ---------- */
+.sp-top { appearance: none; -webkit-appearance: none; margin: 0; font: inherit; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; white-space: nowrap; transition: transform .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease; padding: .55rem .95rem; border: 0; border-top: 3px double #121a2b; border-bottom: 1px solid #121a2b; border-radius: 0; background: #fbf9f4;
+  color: #121a2b; font-family: "Noto Serif KR", serif; }
+.sp-top-kick { font-family: "Playfair Display", "Noto Serif KR", serif; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #c4501f; }
+.sp-top b { font-size: .92rem; font-weight: 900; letter-spacing: -.01em; }
+.sp-top-ar { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border: 1px solid #121a2b; border-radius: 50%;
+  font-size: .6rem; transition: background-color .2s ease, color .2s ease, transform .2s ease; }
+.sp-top:hover { background: #f3eee3; transform: translateY(-2px); }
+.sp-top:hover .sp-top-ar { background: #121a2b; color: #fbf9f4; transform: translateY(-2px); }
+.sp-top:focus-visible { outline: 2px solid #e8a317; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sp-top, .sp-top * { animation: none !important; transition: none !important; } }
+@media (max-width: 900px) { .sp-top { margin-left: auto; } }

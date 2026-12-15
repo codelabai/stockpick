@@ -10,7 +10,7 @@ import json
 import streamlit as st
 
 from sp_client import CUSTOMERS, ROOT, STAFF, direct_login, do_login, public, ss
-from sp_kit import avatar, brand, esc, gate_value, icon, kdate, pill, press_line, show, ticker_html, unsplash
+from sp_kit import avatar, brand, esc, gate_value, icon, kdate, pill, press_line, show, ticker_html, totop, unsplash
 
 AGENTS = [("fa-sitemap", "plan", "포트폴리오·시세로 종목을 등락 순으로 정렬하고 작업 목록을 세운다", "navy"),
           ("fa-book-open", "analyst ×N", "사내 리서치 중 고객 공개 등급만 검색(knowledge MCP)", "down"),
@@ -197,4 +197,5 @@ def footer() -> None:
     show("<div class='border-0 border-t border-solid border-line bg-white px-5 py-10'><div class='mx-auto flex max-w-site flex-wrap items-center justify-between gap-6'>"
          f"{brand(32, sub='한빛증권 고객 아침 브리핑')}"
          "<div class='text-[.78rem] leading-relaxed text-sub'>모든 회사·인물·시세·뉴스는 교육용 가상 데이터입니다 · stockpick-rag(직원용 리서치 챗봇)를 전사 멀티에이전트로 확장<br>"
-         "사진 Unsplash · 아이콘 Font Awesome · 글꼴 Pretendard(눈누) · Noto Serif KR·Playfair Display·JetBrains Mono(Google Fonts)</div></div></div>")
+         "사진 Unsplash · 아이콘 Font Awesome · 글꼴 Pretendard(눈누) · Noto Serif KR·Playfair Display·JetBrains Mono(Google Fonts)</div>"
+         f"{totop()}</div></div>")
