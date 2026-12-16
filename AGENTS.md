@@ -36,7 +36,7 @@ RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 �
 
 ## 상용형 로그인 확장 현황 (2026-12-16, 다른 PC 에서 이어서 할 때)
 - 완료·푸시: stockpick(기준 구현) · carpick · trippick · cafepick — 입구 분리(클라이언트 2개, 다른 프로젝트는 `?entry=desk` · stockpick 은 2026-12-16 부터 `/desk` 경로) · 시연 모드(`DEMO_LOGIN`) · 연속 5회 실패 5분 잠금 · 계정별 솔트 · step-up 비밀번호 재입력 + 10분 토큰 · 로그인 감사 · 인가 실패 시험 17종 · 문서(readme §2·§10·§15, docs/06 상용 전환 체크리스트).
-- 남은 작업: RAG 프로젝트 4개(stockpick-rag · carpick-rag · buddypick · meetpick). 직원 전용 서비스라 클라이언트 분리는 하지 않고 ① 로그인 화면(시연 계정 목록은 시연 모드에서만) ② step-up 비밀번호 재입력(+짧은 토큰) ③ 연속 실패 잠금·계정별 솔트·로그인 감사 ④ 테스트·평가 인가 시험·문서. Day002~043 범위라 LangGraph·MCP 는 쓰지 않는다.
+- RAG 프로젝트 4개(stockpick-rag · carpick-rag · buddypick · meetpick)도 적용(2026-12-16): 직원 전용이라 클라이언트 분리 없이 로그인 폼(scope 비움 → 역할별 기본 scope) · 시연 모드(`DEMO_LOGIN`) · 연속 5회 실패 5분 잠금 · 계정별 솔트 · step-up 비밀번호 재입력 + 10분 토큰(만료되면 화면이 기본 토큰으로 복귀) · 로그인 감사(`authlog` → `state_dir/auth_audit.jsonl`, 감사 화면에 표) · 회귀 테스트 5종 · 문서. RAG 평가에는 인가 시험 묶음이 없어 pytest 로만 검증한다.
 - 참고 구현: 이 저장소의 `app/security/aserver.py`(FAILS·audit·DEFAULT_SCOPE·STEPUP_TTL·CREDENTIALS) · `ui/sp_client.py`(login·step_up) · `ui/sp_public.py`(login_form·demo_accounts·desk_login) · `tests/test_oauth.py` 끝의 로그인 보호 테스트. 작업 PC 의 `_devtools/patch_login*.py` 는 저장소 밖이라 다른 PC 에는 없다.
 - 평가는 실제 키 없이: 파이썬 안에서 `os.environ[k] = ""` 로 OPENAI/GEMINI/DATABASE_URL/REDIS_URL 을 비운 뒤 `runpy.run_module("eval.run_eval", run_name="__main__")`(Git Bash 는 빈 환경 변수를 넘기지 않는다).
 - 화면 검증 때 Git Bash 에서 `/runs` 같은 인자는 경로로 바뀐다 → `MSYS_NO_PATHCONV=1`.
