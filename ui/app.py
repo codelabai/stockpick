@@ -4,7 +4,8 @@
 인가 서버(:8041)·API(:8040)·제휴사 A2A 에이전트(:8042)가 없으면 boot_api() 가 자식 프로세스로 띄운다(Streamlit Cloud 대응).
 
 화면은 로그인한 사람의 역할로 갈린다 — stockpick-rag('리서치 데스크')의 디자인 언어를 잇는다.
-- sp_public   : 랜딩·로그인 — 새벽 도심 히어로 · 시세 전광판 · 조간 제작 라인 · 구독자/편집국 출입 · 편집국 구성 · 사고 방지 · Release Gate
+- sp_public   : 랜딩·로그인 — 새벽 도심 히어로 · 시세 전광판 · 조간 제작 라인 · 구독자 로그인 · 편집국 구성 · 사고 방지 · Release Gate
+                입구는 주소로 나뉜다: '/' = 구독자(고객 앱), '/desk' = 편집국 출입(임직원). 고객 화면에는 푸터의 작은 '임직원' 링크만 둔다.
 - sp_customer : 고객 — 휴대폰 속 조간(오늘 · 내 종목 · 물어보기 · 내 정보)
 - sp_staff    : 임직원 — PB 교정쇄 데스크 · 준법 2차 승인 · 운영 콘솔(관제 · 추적 · Gateway · A2A · 비용 · 품질 · Lake)
 - sp_frame    : 로그인 후 공통 상단 바(전광판 · 계정)    sp_client : 세션 · API · OAuth 2.1 + PKCE + OIDC    sp_kit : 디자인 부품
@@ -119,15 +120,37 @@ if ss.scroll_top:  # 화면을 바꾸면 Streamlit 은 스크롤 위치를 그�
 if BOOT == "failed":
     show(callout("stop", "API·인가 서버 자동 기동에 실패했어요", "저장소 루트의 <code>.api_boot.log</code> 를 확인하세요."))
 
-if not ss.token:
+
+
+def route(desk: bool) -> None:
+    """로그인 전에는 주소가 입구를 정한다('/' 구독자 · '/desk' 편집국). 로그인 후에는 토큰의 역할이 화면을 정한다."""
+    if ss.token:
+        if ss.user["role"] == "customer":
+            import sp_customer
+            sp_customer.customer_view()
+        else:
+            import sp_staff
+            sp_staff.staff_view()
+        return
     import sp_public
-    if st.query_params.get("entry") == "desk":   # 임직원 출입 화면은 입구(주소)가 따로다
+    if desk:
         sp_public.desk_login()
+    elif st.query_params.get("entry") == "desk":   # 예전 주소(?entry=desk) 북마크 → /desk
+        st.query_params.clear()
+        st.switch_page(DESK)
     else:
         sp_public.landing()
-elif ss.user["role"] == "customer":
-    import sp_customer
-    sp_customer.customer_view()
-else:
-    import sp_staff
-    sp_staff.staff_view()
+
+
+def subscriber_entry() -> None:
+    route(desk=False)
+
+
+def desk_entry() -> None:
+    st.set_page_config(page_title="STOCKPICK 편집국 · 임직원 전용")   # 브라우저 탭에서도 사내 시스템임을 구분한다
+    route(desk=True)
+
+
+HOME = st.Page(subscriber_entry, title="STOCKPICK Morning · 한빛증권 고객 아침 브리핑", default=True)
+DESK = st.Page(desk_entry, title="편집국 출입 · STOCKPICK", url_path="desk")
+st.navigation([HOME, DESK], position="hidden").run()   # 메뉴 없이 주소로만 들어가는 입구 — 상용의 고객 도메인/사내 도메인 분리를 흉내 낸다

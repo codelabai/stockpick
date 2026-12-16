@@ -74,7 +74,7 @@ def hero(ov: dict) -> None:
         "<p class='mb-0 mt-5 max-w-xl text-[1rem] leading-[1.85] text-white/75'>여러 AI 에이전트가 밤사이 시세·뉴스·사내 리서치·제휴사 전망을 취재해 초안을 쓰고, "
         "critic 이 근거·숫자·준법·정보교류차단을 교열합니다. <b class='text-white'>담당 PB(필요하면 준법감시인까지)가 승인한 지면만</b> 고객 앱·알림톡으로 발행돼요.</p>"
         f"<div class='mt-8 flex flex-wrap gap-3'><a href='#gate' class='sp-btn gold'>{icon('fa-mobile-screen')}고객 앱으로 입장</a>"
-        f"<a href='?entry=desk' target='_self' class='sp-btn ghost'>{icon('fa-id-card')}편집국(임직원) 출입</a></div>"
+        f"<a href='#press' class='sp-btn ghost'>{icon('fa-newspaper')}조간이 만들어지는 과정</a></div>"
         "<div class='mt-9 grid max-w-xl grid-cols-2 gap-4 border-0 border-t border-solid border-white/10 pt-6 sm:grid-cols-4'>"
         f"<div><b class='block font-mono text-[1.7rem] leading-none text-white'>{ov.get('agents', 7)}</b><span class='text-[.74rem] text-white/55'>협업 에이전트</span></div>"
         f"<div><b class='block font-mono text-[1.7rem] leading-none text-white'>{ov.get('mcp_servers', 5)}+1</b><span class='text-[.74rem] text-white/55'>MCP 서버 + A2A</span></div>"
@@ -98,20 +98,20 @@ def hero(ov: dict) -> None:
 
 
 def gate(ov: dict) -> None:
-    """입구: 고객은 여기서 로그인하고, 임직원은 별도 '편집국 출입' 화면으로 간다(상용 서비스처럼 입구를 나눈다).
+    """구독자 입구. 임직원 입구는 주소가 다른 '/desk'(편집국 출입)이고 이 화면에는 푸터의 작은 링크만 있다 — 상용의 고객 도메인/사내 도메인 분리.
     시연 모드(DEMO_LOGIN, 기본 켜짐)에서만 시연 계정 목록이 펼침 칸에 보인다 — 목록 버튼도 같은 로그인 경로를 탄다."""
     with st.container(key="gate"):
         note = (f" 지금은 <b class='text-ink'>시연 모드</b>라 시연 계정으로 바로 들어갈 수 있어요(비밀번호 {esc(DEMO_PASSWORD)})." if DEMO else "")
         show("<div id='gate' class='mx-auto mb-4 max-w-3xl text-center'>"
              f"<div class='sp-eyebrow justify-center'>{icon('fa-right-to-bracket')}ENTER</div>"
-             "<div class='sp-title mt-2 text-[1.7rem] md:text-[2.1rem]'>구독자로, 또는 편집국으로</div>"
-             f"<p class='mb-0 mt-3 text-[.95rem] leading-relaxed text-sub'>{kdate(ov.get('today', '2027-06-15'))} 기준 데이터 · 고객은 여기서, 임직원은 입구가 다른 "
-             f"편집국 출입 화면에서 로그인해요. 로그인은 인가 코드 + PKCE(S256) + OIDC 흐름이에요.{note}</p></div>")
+             "<div class='sp-title mt-2 text-[1.7rem] md:text-[2.1rem]'>오늘 아침 조간, 지금 받아 보세요</div>"
+             f"<p class='mb-0 mt-3 text-[.95rem] leading-relaxed text-sub'>{kdate(ov.get('today', '2027-06-15'))} 기준 데이터 · 한빛증권 고객 계정으로 로그인하면 "
+             f"내 종목만 담은 브리핑이 열려요. 로그인은 인가 코드 + PKCE(S256) + OIDC 흐름이에요.{note}</p></div>")
         if ss.flash:
             st.info(ss.flash, icon=":material/schedule:")
             ss.flash = None
-        left, right = st.columns(2)
-        with left, st.container(key="gatecust"):
+        _, mid, _ = st.columns([1, 1.6, 1])
+        with mid, st.container(key="gatecust"):
             show("<div class='mb-2 flex items-center justify-between gap-2'><div class='flex items-center gap-2.5'>"
                  f"<span class='sp-ico h-10 w-10 bg-dawn-soft text-dawn-dark'>{icon('fa-mobile-screen')}</span>"
                  "<div><div class='text-[1.02rem] font-extrabold text-ink'>구독자 로그인 · 고객 모바일 앱</div>"
@@ -120,19 +120,6 @@ def gate(ov: dict) -> None:
             login_form("app")
             if DEMO:
                 demo_accounts("app")
-        with right, st.container(key="gatestaff"):
-            show("<div class='mb-3 flex items-center justify-between gap-2'><div class='flex items-center gap-2.5'>"
-                 f"<span class='sp-ico h-10 w-10 bg-white/10 text-gold'>{icon('fa-id-card')}</span>"
-                 "<div><div class='text-[1.02rem] font-extrabold text-white'>편집국 출입 · 임직원</div>"
-                 "<div class='text-[.76rem] text-white/60'>PB 데스크 · 준법 콘솔 · 운영 콘솔 · Lake 콘솔</div></div></div>"
-                 f"{pill('입구 분리', 'glass')}</div>"
-                 "<ul class='mb-4 mt-0 pl-5 text-[.82rem] leading-[1.8] text-white/75'>"
-                 "<li>임직원 시스템은 고객 앱과 <b class='text-white'>입구가 달라요</b> — 별도 출입 화면에서 회사 계정으로 로그인해요.</li>"
-                 "<li>고객 계정은 편집국에서, 임직원 계정은 고객 앱에서 <b class='text-white'>로그인되지 않아요</b>(인가 서버가 막아요).</li>"
-                 "<li>역할마다 권한이 달라요. 감사 로그·운영 관리처럼 민감한 권한은 비밀번호를 다시 입력해야 10분간 열려요.</li></ul>")
-            if st.button("편집국 출입 화면으로", key="to_desk", type="primary", icon=":material/badge:", width="stretch"):
-                st.query_params["entry"] = "desk"
-                st.rerun()
 
 
 def login_form(entry: str) -> None:
@@ -160,7 +147,7 @@ def demo_accounts(entry: str) -> None:
 
 
 def desk_login() -> None:
-    """임직원 전용 출입 화면(?entry=desk). 상용에서는 별도 도메인·사내 SSO·2단계 인증·사내망 제한이 붙는 자리다(docs/06 상용 전환)."""
+    """임직원 전용 출입 화면(/desk). 상용에서는 별도 도메인·사내 SSO·2단계 인증·사내망 제한이 붙는 자리다(docs/06 상용 전환)."""
     ov = public("/public/overview", {}) or {}
     with st.container(key="pubnav"):
         show(ticker_html(ov.get("tape", [])))
@@ -181,10 +168,9 @@ def desk_login() -> None:
                 demo_accounts("desk")
             show("<div class='mt-3 rounded-xl bg-white/5 p-3 text-[.74rem] leading-[1.7] text-white/60'>"
                  f"{icon('fa-circle-info', 'text-gold')} 로그인 {LOCK_HINT} · 상용 전환 시 사내 SSO(OIDC) · 2단계 인증 · 사내망/VPN 접속 제한을 더해요.</div>")
-        if st.button("고객 화면으로 돌아가기", key="to_app", icon=":material/arrow_back:"):
-            st.query_params.clear()
-            st.rerun()
-    footer()
+        show(f"<a href='./' target='_self' class='mt-1 inline-flex items-center gap-2 text-[.84rem] font-bold text-sub no-underline hover:text-ink'>"
+             f"{icon('fa-arrow-left')}고객 화면으로 돌아가기</a>")
+    footer(desk_link=False)
 
 
 def agents() -> None:
@@ -236,9 +222,10 @@ def quality() -> None:
          f"<div class='grid grid-cols-2 gap-3 md:grid-cols-4'>{cells}</div></div></section>")
 
 
-def footer() -> None:
+def footer(desk_link: bool = True) -> None:
     show("<div class='border-0 border-t border-solid border-line bg-white px-5 py-10'><div class='mx-auto flex max-w-site flex-wrap items-center justify-between gap-6'>"
          f"{brand(32, sub='한빛증권 고객 아침 브리핑')}"
          "<div class='text-[.78rem] leading-relaxed text-sub'>모든 회사·인물·시세·뉴스는 교육용 가상 데이터입니다 · stockpick-rag(직원용 리서치 챗봇)를 전사 멀티에이전트로 확장<br>"
-         "사진 Unsplash · 아이콘 Font Awesome · 글꼴 Pretendard(눈누) · Noto Serif KR·Playfair Display·JetBrains Mono(Google Fonts)</div>"
+         "사진 Unsplash · 아이콘 Font Awesome · 글꼴 Pretendard(눈누) · Noto Serif KR·Playfair Display·JetBrains Mono(Google Fonts)"
+         + (" · <a href='desk' target='_self' class='text-sub underline decoration-line underline-offset-2 hover:text-ink'>임직원</a>" if desk_link else "") + "</div>"
          f"{totop()}</div></div>")

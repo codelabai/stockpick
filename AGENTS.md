@@ -12,7 +12,7 @@ RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 �
 - 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest -q` (79개, 약 40초 — pgserver 가 있으면 PostgreSQL 끊김 복구도 실제 서버로 검사)
 - 린트: `.venv/Scripts/python -m pyflakes ui app eval tests streamlit_app.py`
 - 평가: `PYTHONUTF8=1 .venv/Scripts/python -m eval.run_eval` — `eval/report.*` 를 덮어쓴다. 시간 수치만 바뀌었으면 커밋하지 말 것
-- 로그인 입구가 둘이다: 고객 = 랜딩 '구독자 로그인'(클라이언트 stockpick-app), 임직원 = '편집국 출입' 화면 `?entry=desk`(stockpick-desk). 인가 서버·API 가 역할과 클라이언트를 대조한다(`app/security/clients.py`). 시연 계정 목록은 `DEMO_LOGIN=1`(기본)일 때만, 연속 5회 실패 시 5분 잠금, step-up 은 비밀번호 재입력 + 10분 토큰, 로그인 감사는 `state_dir/auth_audit.jsonl`.
+- 로그인 입구가 둘이다: 고객 = 랜딩 '구독자 로그인'(클라이언트 stockpick-app), 임직원 = '편집국 출입' 화면 `/desk`(stockpick-desk). `ui/app.py` 의 `st.navigation(position="hidden")` 이 '/'·'/desk' 두 입구를 만들고, 예전 `?entry=desk` 는 `/desk` 로 `switch_page` 한다. 고객 랜딩에는 푸터의 작은 '임직원' 링크(상대 경로 `desk`)만 둔다 — 상용의 고객/사내 도메인 분리 흉내. 인가 서버·API 가 역할과 클라이언트를 대조한다(`app/security/clients.py`). 시연 계정 목록은 `DEMO_LOGIN=1`(기본)일 때만, 연속 5회 실패 시 5분 잠금, step-up 은 비밀번호 재입력 + 10분 토큰, 로그인 감사는 `state_dir/auth_audit.jsonl`.
 - 평가는 `.env` 의 실제 LLM 키를 쓰지 않게 돌릴 것 — Git Bash 의 `GEMINI_API_KEY= ...` 는 빈 값이 전달되지 않아 실제 키로 호출된다. 파이썬 안에서 `os.environ[k] = ""` 후 `runpy.run_module("eval.run_eval")`.
 - 계정(비밀번호 demo1234): 고객 dawoon·nuri·jaehee·haneul · PB kim.pb·hong.pb · 준법 park.comp(audit:read step-up) · 운영 choi.ops(ops:admin step-up) · 애널리스트 lee.analyst
 
@@ -35,7 +35,7 @@ RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 �
 - **파이썬 UI 모듈을 고친 뒤에는 Streamlit 을 재시작**(sp_* 는 다시 불러오지 않는다). CSS 는 매 실행 다시 읽는다.
 
 ## 상용형 로그인 확장 현황 (2026-12-16, 다른 PC 에서 이어서 할 때)
-- 완료·푸시: stockpick(기준 구현) · carpick · trippick · cafepick — 입구 분리(클라이언트 2개, `?entry=desk`) · 시연 모드(`DEMO_LOGIN`) · 연속 5회 실패 5분 잠금 · 계정별 솔트 · step-up 비밀번호 재입력 + 10분 토큰 · 로그인 감사 · 인가 실패 시험 17종 · 문서(readme §2·§10·§15, docs/06 상용 전환 체크리스트).
+- 완료·푸시: stockpick(기준 구현) · carpick · trippick · cafepick — 입구 분리(클라이언트 2개, 다른 프로젝트는 `?entry=desk` · stockpick 은 2026-12-16 부터 `/desk` 경로) · 시연 모드(`DEMO_LOGIN`) · 연속 5회 실패 5분 잠금 · 계정별 솔트 · step-up 비밀번호 재입력 + 10분 토큰 · 로그인 감사 · 인가 실패 시험 17종 · 문서(readme §2·§10·§15, docs/06 상용 전환 체크리스트).
 - 남은 작업: RAG 프로젝트 4개(stockpick-rag · carpick-rag · buddypick · meetpick). 직원 전용 서비스라 클라이언트 분리는 하지 않고 ① 로그인 화면(시연 계정 목록은 시연 모드에서만) ② step-up 비밀번호 재입력(+짧은 토큰) ③ 연속 실패 잠금·계정별 솔트·로그인 감사 ④ 테스트·평가 인가 시험·문서. Day002~043 범위라 LangGraph·MCP 는 쓰지 않는다.
 - 참고 구현: 이 저장소의 `app/security/aserver.py`(FAILS·audit·DEFAULT_SCOPE·STEPUP_TTL·CREDENTIALS) · `ui/sp_client.py`(login·step_up) · `ui/sp_public.py`(login_form·demo_accounts·desk_login) · `tests/test_oauth.py` 끝의 로그인 보호 테스트. 작업 PC 의 `_devtools/patch_login*.py` 는 저장소 밖이라 다른 PC 에는 없다.
 - 평가는 실제 키 없이: 파이썬 안에서 `os.environ[k] = ""` 로 OPENAI/GEMINI/DATABASE_URL/REDIS_URL 을 비운 뒤 `runpy.run_module("eval.run_eval", run_name="__main__")`(Git Bash 는 빈 환경 변수를 넘기지 않는다).
