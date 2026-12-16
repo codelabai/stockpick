@@ -163,25 +163,46 @@ def desk_login() -> None:
     with st.container(key="deskpage"):
         story, side = st.columns([1.15, 1])
         show(desk_story(ov), story)
-        with side, st.container(key="deskside"), st.container(key="deskcard"):
-            show(f"<div class='sp-eyebrow text-gold-dark'>{icon('fa-id-card')}STAFF SIGN-IN</div>"
-                 "<div class='mt-2 text-[1.55rem] font-extrabold tracking-tight text-ink'>편집국 출입</div>"
-                 "<p class='mb-3 mt-1 text-[.84rem] leading-relaxed text-sub'>한빛증권 임직원 계정으로 로그인하세요. 고객 계정은 이 입구에서 쓸 수 없어요.</p>")
-            if ss.flash:
-                st.info(ss.flash, icon=":material/schedule:")
-                ss.flash = None
-            login_form("desk")
-            if DEMO:
-                demo_accounts("desk")
-            notes = (("fa-lock", f"로그인 {LOCK_HINT}"), ("fa-key", "감사 로그·운영 관리 같은 민감 권한은 비밀번호를 다시 입력해야 10분간 열려요"),
+        with side, st.container(key="deskside"):
+            today = ov.get("today", "2027-06-15")
+            show("<div class='sp-desk-bar'><span class='inline-flex items-center gap-2'><span class='h-2 w-2 rounded-full bg-ok'></span>"
+                 f"보안 연결 · 인가 코드 + PKCE</span><span class='font-mono'>{esc(kdate(today))}</span></div>")
+            with st.container(key="deskcard"):
+                show(f"<div class='flex items-start justify-between gap-3'><div><div class='sp-eyebrow text-gold-dark'>{icon('fa-id-card')}STAFF SIGN-IN</div>"
+                     "<div class='mt-2 text-[1.6rem] font-extrabold tracking-tight text-ink'>편집국 출입</div></div>"
+                     f"<span class='sp-ico h-11 w-11 bg-navy text-gold'>{icon('fa-building-shield')}</span></div>"
+                     "<p class='mb-3 mt-1 text-[.84rem] leading-relaxed text-sub'>한빛증권 임직원 계정으로 로그인하세요. 고객 계정은 이 입구에서 쓸 수 없어요.</p>")
+                if ss.flash:
+                    st.info(ss.flash, icon=":material/schedule:")
+                    ss.flash = None
+                login_form("desk")
+                show("<div class='sp-or'><span>또는</span></div>"
+                     "<div class='sp-sso'><span class='inline-flex items-center gap-2.5'>"
+                     f"<span class='sp-ico h-8 w-8 rounded-lg bg-paper text-[.85rem] text-navy'>{icon('fa-building-user')}</span>사내 SSO 로 로그인</span>"
+                     f"{pill('상용 전환 시', 'outline')}</div>"
+                     "<div class='mt-2.5 flex flex-wrap justify-between gap-x-3 gap-y-1 text-[.74rem] text-muted'>"
+                     f"<span>{icon('fa-headset', 'mr-1')}비밀번호 분실 · 권한 신청은 IT 헬프데스크(내선 2580)</span><span>로그인 {LOCK_HINT}</span></div>")
+                if DEMO:
+                    demo_accounts("desk")
+            notices = (("운영", "down", "fa-clock", "오늘 판은 07:00 배치로 취재를 시작해 PB 승인 순서로 발행돼요"),
+                       ("준법", "violet", "fa-scale-balanced", "단정적 권유·적합성 고지 누락은 critic 8종 검사가 발송 전에 걸러요"),
+                       ("보안", "gold", "fa-paper-plane", "발송 권한은 PB 승인 순간 60초만 열리고, 승인 뒤 내용이 바뀌면 발송이 거부돼요"))
+            rules = (("fa-key", "감사 로그·운영 관리 같은 민감 권한은 비밀번호를 다시 입력해야 10분간 열려요"),
                      ("fa-user-shield", "모든 출입·실패·권한 상승은 준법감시 감사 로그에 남아요"),
                      ("fa-network-wired", "상용 전환 시 사내 SSO(OIDC) · 2단계 인증 · 사내망/VPN 접속 제한을 더해요"))
-            show("<div class='mt-4 rounded-2xl bg-paper p-3.5'>" + "".join(
-                 f"<div class='flex gap-2.5 py-1 text-[.76rem] leading-relaxed text-ink-2'><span class='w-4 flex-none text-center text-gold-dark'>{icon(i)}</span>"
-                 f"<span>{esc(s)}</span></div>" for i, s in notes) + "</div>"
-                 "<div class='mt-4 flex flex-wrap items-center justify-between gap-2 text-[.74rem] text-muted'>"
+            show("<div class='sp-desk-panel'>"
+                 f"<div class='flex items-center justify-between'><b class='text-[.86rem] text-ink'>{icon('fa-bullhorn', 'mr-1.5 text-gold-dark')}편집국 공지</b>"
+                 f"<span class='font-mono text-[.7rem] text-muted'>{esc(today)}</span></div>" + "".join(
+                     f"<div class='flex items-start gap-2.5 border-0 border-t border-solid border-line py-2.5 first:border-t-0'>{pill(tag, tone, ico)}"
+                     f"<span class='text-[.78rem] leading-relaxed text-ink-2'>{esc(s)}</span></div>" for tag, tone, ico, s in notices) + "</div>"
+                 "<div class='sp-desk-panel'>"
+                 f"<b class='text-[.86rem] text-ink'>{icon('fa-shield-halved', 'mr-1.5 text-gold-dark')}보안 수칙</b>" + "".join(
+                     f"<div class='mt-2 flex gap-2.5 text-[.76rem] leading-relaxed text-ink-2'><span class='w-4 flex-none text-center text-muted'>{icon(i)}</span>"
+                     f"<span>{esc(s)}</span></div>" for i, s in rules) + "</div>"
+                 "<div class='sp-desk-legal'>"
                  f"<a href='./' target='_self' class='inline-flex items-center gap-1.5 font-bold text-sub no-underline hover:text-ink'>{icon('fa-arrow-left')}고객 화면으로</a>"
-                 "<span>© 2027 한빛증권(가상) · 인가된 임직원 외 접근 금지</span></div>")
+                 "<span>개인정보 처리방침 · 내부통제기준 · 정보보호 정책</span>"
+                 "<span class='basis-full'>© 2027 한빛증권(가상) · 인가된 임직원 외 접근 금지 · 모든 접속은 기록됩니다</span></div>")
 
 
 def desk_story(ov: dict) -> str:
