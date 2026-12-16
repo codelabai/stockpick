@@ -25,7 +25,7 @@ RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 �
   테마 색은 `ui/tailwind.config.js`, 공용 컴포넌트(`sp-card`·`sp-pill`·`sp-th`/`sp-td`…)는 `ui/tailwind.in.css`. 클래스는 완전한 문자열로(`sp_kit.TONE` 맵). space-*·divide-* 금지.
 - **theme.css**: st.html 로 주입 — **꺾쇠 문자 금지**(DOMPurify 가 style 을 통째로 지움). 빌드 후 `grep -c ">" ui/tailwind.css ui/theme.css` 가 둘 다 0.
 - **HTML 은 `sp_kit.show()`(= st.markdown)** — 인라인 SVG(스파크라인·워크플로우 도식)가 살아 있다. st.html 은 스타일·스크롤 스크립트에만. 동적 텍스트는 `esc()`.
-- 위젯 카드는 `st.container(key=...)` → `.st-key-<키>`. 키: `pubnav`·`gate`·`gatecust`·`gatestaff`·`acct_<id>`(랜딩) `topbar`·`tb_tape`(상단바)
+- 위젯 카드는 `st.container(key=...)` → `.st-key-<키>`. 키: `pubnav`·`gate`·`gatecust`·`gatestaff`·`acct_<id>`(랜딩) `deskportal`·`deskside`·`deskcard`(편집국 출입 /desk) `topbar`·`tb_tape`(상단바)
   `custwrap`·`custside`·`custside_r`·`phone`·`phonebody`·`tabbar`·`suggest`(고객) `shell`·`side`·`nav`·`main`·`qlist`·`qfilter`·`q_`/`qsel_`·`qpreview`·`qreview`·`panel_*`·`card_*`(임직원).
 - 라디오 메뉴 아이콘은 `nav_icons(key, icons)`(FA 유니코드 `::before`, `stRadioOption:has(input[value='n'])`). 라디오 CSS 는 `label[data-testid='stRadioOption']` 로 한정(숨긴 위젯 라벨까지 잡지 않게).
 - 위젯 키 값(예: 메뉴 라디오)은 위젯이 그려진 뒤 바꿀 수 없다 → `ss.goto` 에 담아 다음 실행에서 라디오를 만들기 전에 옮긴다.

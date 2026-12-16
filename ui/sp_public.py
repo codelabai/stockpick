@@ -1,5 +1,5 @@
 """랜딩·로그인(로그인 전) — 새벽 도심 히어로 + 시세 전광판 + 조간 제작 라인 + 구독자 로그인 + 편집국 구성 · 사고 방지 · 품질.
-편집국 출입(/desk)은 사내 시스템 로그인처럼 화면을 둘로 나눈다 — 왼쪽 편집국 소개(데스크 4개 · 상태), 오른쪽 로그인 카드.
+편집국 출입(/desk)은 상용 사내 시스템 로그인처럼 화면을 둘로 나눈다 — 왼쪽 남색 브랜드 패널(소개 · 예시 화면 · 콘솔 4개), 오른쪽 흰 로그인 패널.
 
 순서: 고정 상단바(전광판 · 브랜드 · 앵커) → 히어로 → 조간 제작 라인 → 구독자 로그인(시연 모드면 시연 계정)
      → 편집국 구성(에이전트 · MCP · A2A · Gateway) → 사고를 막는 장치 → Release Gate → 푸터
@@ -12,14 +12,12 @@ import streamlit as st
 
 from sp_client import CUSTOMERS, DEMO, DEMO_PASSWORD, ROOT, STAFF, login, public, ss
 from sp_kit import avatar, brand, esc, gate_value, icon, kdate, pill, press_line, show, ticker_html, totop, unsplash
-from sp_staff import CONSOLE, NAV
+from sp_staff import CONSOLE
 
 LOCK_HINT = "5회 연속 실패 시 5분 잠금"
-# 편집국 출입 화면 왼쪽의 데스크 소개 — (역할, 아이콘, 남색 바탕용 글자색, 누가 쓰나). 메뉴 이름은 sp_staff.NAV 를 그대로 보여 준다
-DESKS = [("pb", "fa-user-check", "text-gold-light", "담당 PB · 교정쇄 승인"),
-         ("compliance", "fa-scale-balanced", "text-[#c4a8f5]", "준법감시인 · 2차 승인 · 감사"),
-         ("ops", "fa-gauge-high", "text-[#8fb4ff]", "AI플랫폼팀 · 관제 · 비용"),
-         ("analyst", "fa-database", "text-[#6fd8b4]", "리서치센터 · Lake · 품질")]
+# 편집국 출입 화면 왼쪽의 콘솔 소개 — (역할, 아이콘, 하는 일). 콘솔 이름은 sp_staff.CONSOLE 의 앞부분을 그대로 쓴다
+DESKS = [("pb", "fa-pen-nib", "교정쇄 검토 · 승인"), ("compliance", "fa-scale-balanced", "2차 승인 · 감사 로그"),
+         ("ops", "fa-gauge-high", "관제 · Gateway · 비용"), ("analyst", "fa-database", "Knowledge Lake · 품질")]
 AGENTS = [("fa-sitemap", "plan", "포트폴리오·시세로 종목을 등락 순으로 정렬하고 작업 목록을 세운다", "navy"),
           ("fa-book-open", "analyst ×N", "사내 리서치 중 고객 공개 등급만 검색(knowledge MCP)", "down"),
           ("fa-satellite-dish", "scout ×N", "시세·외부 뉴스 수집 — 외부 데이터는 정화 후 '외부' 표시(market MCP)", "violet"),
@@ -141,7 +139,7 @@ def demo_accounts(entry: str) -> None:
     """시연 모드 전용 — 실제 서비스에는 없는 계정 목록. 버튼은 시연 비밀번호로 같은 로그인 경로를 탄다."""
     rows = ([(u, name, risk, "outline") for u, name, risk, _pb, _hold in CUSTOMERS] if entry == "app"
             else [(u, name, title, {"pb": "gold", "compliance": "violet", "ops": "down", "analyst": "ok"}[role]) for u, name, role, title, _ in STAFF])
-    with st.expander(f"시연 계정 {len(rows)}개 — 시연 모드에서만 보여요", icon=":material/science:", expanded=entry == "desk"):
+    with st.expander(f"시연 계정 {len(rows)}개 — 시연 모드에서만 보여요", icon=":material/science:"):
         show(f"<div class='mb-1 text-[.74rem] text-sub'>비밀번호는 모두 {esc(DEMO_PASSWORD)} · 상용 화면에는 이 목록이 없어요(DEMO_LOGIN=0)</div>")
         for u, name, sub, tone in rows:
             with st.container(key=f"acct_{u}"):
@@ -153,87 +151,66 @@ def demo_accounts(entry: str) -> None:
 
 
 def desk_login() -> None:
-    """임직원 전용 출입 화면(/desk) — 사내 시스템 로그인처럼 둘로 나눈다. 로그인 전이라 사내 데이터(승인 큐 등)는 보이지 않고 공개 개요만 쓴다.
+    """임직원 전용 출입 화면(/desk) — 상용 사내 시스템 로그인처럼 둘로 나눈다. 왼쪽 남색 브랜드 패널(소개 · 예시 화면 · 콘솔), 오른쪽 흰 로그인 패널.
+    로그인 전이라 사내 데이터(승인 큐 등)는 보이지 않고 공개 개요와 가린 예시만 쓴다.
     상용에서는 별도 도메인·사내 SSO·2단계 인증·사내망 제한이 붙는 자리다(docs/06 상용 전환)."""
     ov = public("/public/overview", {}) or {}
-    with st.container(key="pubnav"):
-        show(ticker_html(ov.get("tape", [])))
-        show("<div class='flex items-center justify-between gap-6 py-2.5' style='padding-left:var(--wrap);padding-right:var(--wrap)'>"
-             f"{brand(34, dark=True, sub='편집국 · 임직원 전용')}{pill('사내 시스템', 'glass', 'fa-building-shield')}</div>")
-    with st.container(key="deskpage"):
-        story, side = st.columns([1.15, 1])
+    with st.container(key="deskportal"):
+        story, side = st.columns([1.1, 1], gap=None)
         show(desk_story(ov), story)
         with side, st.container(key="deskside"):
-            today = ov.get("today", "2027-06-15")
-            show("<div class='sp-desk-bar'><span class='inline-flex items-center gap-2'><span class='h-2 w-2 rounded-full bg-ok'></span>"
-                 f"보안 연결 · 인가 코드 + PKCE</span><span class='font-mono'>{esc(kdate(today))}</span></div>")
+            show("<div class='sp-desk-top'>"
+                 f"<a href='./' target='_self'>{icon('fa-arrow-left')}고객 화면으로</a>"
+                 f"<span>{icon('fa-headset')}IT 헬프데스크 · 내선 2580</span></div>")
             with st.container(key="deskcard"):
-                show(f"<div class='flex items-start justify-between gap-3'><div><div class='sp-eyebrow text-gold-dark'>{icon('fa-id-card')}STAFF SIGN-IN</div>"
-                     "<div class='mt-2 text-[1.6rem] font-extrabold tracking-tight text-ink'>편집국 출입</div></div>"
-                     f"<span class='sp-ico h-11 w-11 bg-navy text-gold'>{icon('fa-building-shield')}</span></div>"
-                     "<p class='mb-3 mt-1 text-[.84rem] leading-relaxed text-sub'>한빛증권 임직원 계정으로 로그인하세요. 고객 계정은 이 입구에서 쓸 수 없어요.</p>")
+                show(f"<div class='sp-desk-badge'>{icon('fa-building-shield')}STAFF SIGN-IN</div>"
+                     "<div class='sp-desk-title'>편집국 로그인</div>"
+                     "<div class='sp-desk-hint'>한빛증권 임직원 계정으로 로그인하세요. "
+                     "고객은 <a href='./' target='_self'>구독자 로그인</a>을 이용해 주세요.</div>")
                 if ss.flash:
                     st.info(ss.flash, icon=":material/schedule:")
                     ss.flash = None
                 login_form("desk")
                 show("<div class='sp-or'><span>또는</span></div>"
-                     "<div class='sp-sso'><span class='inline-flex items-center gap-2.5'>"
-                     f"<span class='sp-ico h-8 w-8 rounded-lg bg-paper text-[.85rem] text-navy'>{icon('fa-building-user')}</span>사내 SSO 로 로그인</span>"
-                     f"{pill('상용 전환 시', 'outline')}</div>"
-                     "<div class='mt-2.5 flex flex-wrap justify-between gap-x-3 gap-y-1 text-[.74rem] text-muted'>"
-                     f"<span>{icon('fa-headset', 'mr-1')}비밀번호 분실 · 권한 신청은 IT 헬프데스크(내선 2580)</span><span>로그인 {LOCK_HINT}</span></div>")
+                     f"<div class='sp-sso' title='상용 전환 시 사내 IdP(OIDC)와 연결됩니다'>{icon('fa-building-user')}"
+                     "<span>사내 SSO로 로그인</span><em>상용 전환 시</em></div>"
+                     f"<div class='sp-desk-lock'>{icon('fa-lock')}인가 코드 + PKCE 암호화 연결 · {LOCK_HINT}</div>")
                 if DEMO:
                     demo_accounts("desk")
-            notices = (("운영", "down", "fa-clock", "오늘 판은 07:00 배치로 취재를 시작해 PB 승인 순서로 발행돼요"),
-                       ("준법", "violet", "fa-scale-balanced", "단정적 권유·적합성 고지 누락은 critic 8종 검사가 발송 전에 걸러요"),
-                       ("보안", "gold", "fa-paper-plane", "발송 권한은 PB 승인 순간 60초만 열리고, 승인 뒤 내용이 바뀌면 발송이 거부돼요"))
-            rules = (("fa-key", "감사 로그·운영 관리 같은 민감 권한은 비밀번호를 다시 입력해야 10분간 열려요"),
-                     ("fa-user-shield", "모든 출입·실패·권한 상승은 준법감시 감사 로그에 남아요"),
-                     ("fa-network-wired", "상용 전환 시 사내 SSO(OIDC) · 2단계 인증 · 사내망/VPN 접속 제한을 더해요"))
-            show("<div class='sp-desk-panel'>"
-                 f"<div class='flex items-center justify-between'><b class='text-[.86rem] text-ink'>{icon('fa-bullhorn', 'mr-1.5 text-gold-dark')}편집국 공지</b>"
-                 f"<span class='font-mono text-[.7rem] text-muted'>{esc(today)}</span></div>" + "".join(
-                     f"<div class='flex items-start gap-2.5 border-0 border-t border-solid border-line py-2.5 first:border-t-0'>{pill(tag, tone, ico)}"
-                     f"<span class='text-[.78rem] leading-relaxed text-ink-2'>{esc(s)}</span></div>" for tag, tone, ico, s in notices) + "</div>"
-                 "<div class='sp-desk-panel'>"
-                 f"<b class='text-[.86rem] text-ink'>{icon('fa-shield-halved', 'mr-1.5 text-gold-dark')}보안 수칙</b>" + "".join(
-                     f"<div class='mt-2 flex gap-2.5 text-[.76rem] leading-relaxed text-ink-2'><span class='w-4 flex-none text-center text-muted'>{icon(i)}</span>"
-                     f"<span>{esc(s)}</span></div>" for i, s in rules) + "</div>"
-                 "<div class='sp-desk-legal'>"
-                 f"<a href='./' target='_self' class='inline-flex items-center gap-1.5 font-bold text-sub no-underline hover:text-ink'>{icon('fa-arrow-left')}고객 화면으로</a>"
-                 "<span>개인정보 처리방침 · 내부통제기준 · 정보보호 정책</span>"
-                 "<span class='basis-full'>© 2027 한빛증권(가상) · 인가된 임직원 외 접근 금지 · 모든 접속은 기록됩니다</span></div>")
+            show("<div class='sp-desk-legal'><div class='sp-desk-links'><span>개인정보 처리방침</span><span>내부통제기준</span><span>정보보호 정책</span></div>"
+                 "<div>© 한빛증권(가상) · 인가된 임직원 외 접근 금지 · 모든 접속은 기록됩니다</div></div>")
 
 
 def desk_story(ov: dict) -> str:
-    """편집국 출입 화면 왼쪽 — 겹겹이 쌓인 신문 사진 위에 편집국 소개, 출입하면 열리는 데스크 4개, 오늘 판 상태."""
-    desks = "".join(
-        "<div class='rounded-2xl border border-solid border-white/10 bg-white/[.06] p-4'>"
-        f"<div class='flex items-center gap-3'><span class='sp-ico h-9 w-9 bg-white/10 {tint}'>{icon(ico)}</span>"
-        f"<div class='min-w-0 leading-tight'><b class='block text-[.92rem] text-white'>{esc(CONSOLE[role])}</b>"
-        f"<span class='text-[.72rem] text-white/50'>{esc(who)}</span></div></div>"
-        "<div class='mt-3 flex flex-wrap gap-1'>" + "".join(
-            f"<span class='inline-flex items-center gap-1 rounded-md bg-white/[.07] px-2 py-0.5 text-[.7rem] text-white/70'>"
-            f"{icon(mi, 'text-[.62rem] text-white/45')}{esc(mn)}</span>" for mn, mi in NAV[role]) + "</div></div>"
-        for role, ico, tint, who in DESKS)
-    stats = (("편집국 서버", "<span class='mr-1.5 inline-block h-2 w-2 rounded-full bg-ok align-middle'></span>정상"),
-             ("Release Gate", "8/8 통과" if ov.get("gate") else "-"),
-             ("오늘 판", esc(kdate(ov.get("today", "2027-06-15")))),
-             ("발행", "매일 07:00"))
-    return ("<div class='sp-desk-story'>"
-            f"<img class='sp-desk-img' src='{unsplash('stack', 1400, 1400)}' alt='겹겹이 쌓인 신문'>"
-            "<div class='relative z-10'>"
-            f"<div class='sp-eyebrow text-gold'>{icon('fa-building-shield')}HANBIT SECURITIES · NEWSROOM</div>"
-            "<div class='sp-title mt-4 text-[1.9rem] leading-[1.28] text-white [word-break:keep-all] xl:text-[2.5rem]'>07:00 조간이 나가기 전,<br>"
-            "마지막 판단은 <span class='text-gold'>사람</span>이 합니다</div>"
-            "<p class='mb-0 mt-4 max-w-xl text-[.95rem] leading-[1.8] text-white/70'>밤사이 에이전트가 취재하고 critic 이 교열한 교정쇄를 "
-            "담당 PB가 검토·승인하고, 준법감시인이 2차로 확인해요. 운영팀과 리서치센터는 비용·품질·지식 창고를 지켜요.</p>"
-            "<div class='mt-8 hidden text-[.7rem] font-bold uppercase tracking-[.2em] text-white/45 sm:block'>출입하면 열리는 데스크</div>"
-            f"<div class='mt-3 hidden max-w-2xl gap-3 sm:grid sm:grid-cols-2'>{desks}</div>"
-            "<div class='mt-8 hidden max-w-2xl grid-cols-4 gap-4 border-0 border-t border-solid border-white/10 pt-5 sm:grid'>" + "".join(
-                f"<div><div class='text-[.68rem] font-bold uppercase tracking-widest text-white/40'>{k}</div>"
-                f"<div class='mt-1 font-mono text-[.92rem] font-bold text-white'>{v}</div></div>" for k, v in stats) + "</div>"
-            "</div></div>")
+    """편집국 출입 화면 왼쪽 — 브랜드 · 소개 · 교정쇄 승인 큐 예시 화면(고객명은 가린다) · 출입하면 열리는 콘솔 · 오늘 판."""
+    stocks = [t for t in ov.get("tape", []) if t["name"] != "코스피"][:3]
+    rows = "".join(
+        f"<div class='sp-shot-row'>{avatar(who[:1], 30)}<div class='sp-shot-who'><b>{esc(who)} 고객</b><span>{esc(risk)}</span></div>"
+        f"<div class='sp-shot-px'><b>{esc(t['name'])}</b><em class='{'up' if t['change_pct'] > 0 else 'dn'}'>"
+        f"{'▲' if t['change_pct'] > 0 else '▼'} {abs(t['change_pct']):.2f}%</em></div>{pill(st_, tone, ico)}</div>"
+        for t, (who, risk, st_, tone, ico) in zip(stocks, (("정○운", "적극투자형", "PB 승인 대기", "warn", "fa-hourglass-half"),
+                                                           ("강○리", "안정추구형", "준법 2차", "violet", "fa-scale-balanced"),
+                                                           ("윤○희", "위험중립형", "발행 완료", "ok", "fa-check"))))
+    consoles = "".join(f"<div>{icon(ico)}<b>{esc(CONSOLE[role].split(' · ')[0])}</b><span>{esc(sub)}</span></div>" for role, ico, sub in DESKS)
+    today = esc(kdate(ov["today"])) if ov.get("today") else "-"
+    gate = "8/8 통과" if ov.get("gate") else "-"
+    return ("<section class='sp-desk-story'>"
+            f"<div class='sp-desk-brand'>{brand(34, dark=True, sub='NEWSROOM · 임직원 전용')}"
+            "<span class='sp-desk-status'><i></i>모든 시스템 정상</span></div>"
+            "<div class='sp-desk-copy'>"
+            "<div class='sp-desk-eyebrow'>HANBIT SECURITIES · NEWSROOM</div>"
+            "<div class='sp-desk-h' role='heading' aria-level='1'>AI가 취재하고,<br><em>사람</em>이 발행합니다.</div>"
+            "<p>밤사이 에이전트가 쓰고 critic 이 교열한 교정쇄를 담당 PB가 승인하고, 준법감시인이 2차로 확인해요. "
+            "검토 · 승인 · 관제 · 감사를 한 콘솔에서 끝내세요.</p></div>"
+            "<div class='sp-desk-shot' aria-hidden='true'>"
+            "<div class='sp-shot-bar'><span class='sp-shot-dots'><i></i><i></i><i></i></span>"
+            f"<b>{icon('fa-inbox')}PB 데스크 · 승인 큐</b><span class='sp-shot-tag'>예시 화면</span></div>"
+            f"<div class='sp-shot-body'>{rows}</div>"
+            f"<div class='sp-shot-foot'><span>{icon('fa-spell-check')}critic 교열 8종</span><div class='sp-shot-meter'><i></i></div><b>8/8</b></div></div>"
+            "<div class='sp-desk-meta'>"
+            f"<div class='sp-desk-consoles'>{consoles}</div>"
+            f"<div class='sp-desk-facts'><span>오늘 판 <b>{today}</b></span><span>발행 <b>매일 07:00</b></span><span>Release Gate <b>{gate}</b></span></div>"
+            "</div></section>")
 
 
 def agents() -> None:
