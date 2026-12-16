@@ -8,7 +8,7 @@ RAG 프로젝트 stockpick-rag(직원용 리서치 챗봇)를 확장한 최종 �
 - 가상환경: `py -3.11 -m venv .venv && set PYTHONUTF8=1 && .venv\Scripts\pip install -r requirements.txt` (requirements.txt 한글 주석 → UTF-8 모드 필수)
 - 실행: `run.bat` 또는 `.venv/Scripts/python -m streamlit run ui/app.py --server.port 8501` — 인가 서버(:8041)·제휴사 A2A(:8042)·API(:8040)는 화면이 자동으로 띄운다
   (boot_api, `/health` 의 build = **기동 시점** 코드 해시가 다르면 그 포트의 서버를 죽이고 재기동). 8501 이 다른 프로젝트에 쓰이면 `--server.port` 만 바꾼다.
-- 상태: `data/state/<날짜>/`(SQLite·감사·발송함, git 무시). 깨끗한 상태로 시연·캡처하려면 `STOCK_STATE_DIR=<빈 폴더>` 로 띄운다(지우지 않아도 된다).
+- 상태: `data/state/<날짜>/`(SQLite·감사·발송함, git 무시). 깨끗한 상태로 시연·캡처하려면 `STOCK_STATE_DIR=<빈 폴더>` 로 띄운다(지우지 않아도 된다). 라이브(Neon)에서는 운영 콘솔 '데모 상태 초기화' 버튼 또는 `POST /ops/demo/reset`(ops:admin step-up 필요) — 실행을 지우지 않고 **보관**(`archived`) 처리하고, 고객 앱에 나간 브리핑은 발송 취소(retract)로 내리고, 장애 주입을 해제한 뒤 아침 배치를 다시 돌린다. 발송 원장(outbox·retracted)·실행 원장 기록은 지우지 않으며, 보관된 실행은 교정쇄·대시보드에서 숨기고 재개(승인)는 409로 막는다. 배치 중복 방지도 보관분은 건너뛴다(2026-12-16 추가).
 - 테스트: `PYTHONUTF8=1 .venv/Scripts/python -m pytest -q` (79개, 약 40초 — pgserver 가 있으면 PostgreSQL 끊김 복구도 실제 서버로 검사)
 - 린트: `.venv/Scripts/python -m pyflakes ui app eval tests streamlit_app.py`
 - 평가: `PYTHONUTF8=1 .venv/Scripts/python -m eval.run_eval` — `eval/report.*` 를 덮어쓴다. 시간 수치만 바뀌었으면 커밋하지 말 것

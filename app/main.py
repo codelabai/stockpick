@@ -292,7 +292,7 @@ def runs(status: str = "", c: Caller = Depends(require("briefing:read"))):
         raise HTTPException(403, "임직원 전용")
     rows = STORE.list(_scope_runs(c.p), status or None)
     names = {cid: cu["name"] for cid, cu in customers().items()}
-    return {"runs": [r | {"customer": names.get(r["customer_id"], "")} for r in rows]}
+    return {"runs": [r | {"customer": names.get(r["customer_id"], "")} for r in rows if r["status"] != "archived"]}
 
 
 def _visible_run(run_id: str, p: Principal) -> dict:
@@ -389,6 +389,29 @@ def _report() -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+@app.post("/ops/demo/reset")
+def ops_demo_reset(c: Caller = Depends(require("ops:admin"))):
+    """데모 상태 초기화(시연용) — 실행을 지우지 않고 보관 처리하고, 고객 앱에 나간 브리핑은 발송 취소로 내리고,
+    장애 주입을 해제한 뒤 아침 배치를 다시 돌린다. 발송 원장(outbox·retracted)·실행 원장 기록은 지우지 않는다."""
+    import httpx
+
+    from .a2a import client as a2ac
+    from .a2a.client import BREAKER
+    from .a2a.partner import ADMIN_KEY
+    from .agents import runner
+    archived = runner.archive_all(c.p.username)
+    BREAKER.reset()
+    try:
+        http = a2ac.TRANSPORT["http"] or httpx.Client(timeout=4)
+        base = a2ac.TRANSPORT["base"] or settings.partner_url
+        http.post(f"{base}/admin/faults", json={"mode": "none"}, headers={"X-Admin-Key": ADMIN_KEY})
+    except Exception:
+        pass  # 제휴사 서버가 안 떠 있으면 장애 해제는 건너뜀
+    results = run_batch_as_service()
+    log.info(json.dumps({"event": "demo_reset", "by": c.p.username} | archived))
+    return {"archived": archived, "batch": results}
+
+
 @app.get("/ops/overview")
 def ops_overview(c: Caller = Depends(require("ops:read"))):
     from .a2a.client import BREAKER, CALLS
@@ -397,7 +420,7 @@ def ops_overview(c: Caller = Depends(require("ops:read"))):
     from .gateway.gateway import gateway
     from .ops import tracing
     from .ops.ledger import LEDGER
-    rows = STORE.list(None)
+    rows = [r for r in STORE.list(None) if r["status"] != "archived"]   # 시연 초기화로 보관된 실행은 대시보드에서 뺀다(원장에는 남음)
     by_status: dict = {}
     for r in rows:
         by_status[r["status_label"]] = by_status.get(r["status_label"], 0) + 1

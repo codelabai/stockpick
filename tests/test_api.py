@@ -90,3 +90,18 @@ def test_chat_and_public(client, auth):
     a = client.post("/chat", json={"question": "누리배터리 지금 사도 돼?"}, headers=auth("dawoon")).json()
     assert a["route"] == "policy"
     assert client.get("/public/overview").json()["customers"] == 4
+
+def test_demo_reset(client, auth):
+    """데모 초기화(보관 방식): 오늘 조간을 보관하고 발송분을 내린 뒤 아침 배치를 다시 돌린다 — 운영자 step-up(ops:admin) 필요."""
+    from app.domain import customers
+    plain = auth("choi.ops")  # ops:admin 없음 — step-up 전
+    assert client.post("/ops/demo/reset", headers=plain).status_code == 403
+    admin = auth("choi.ops", "openid briefing:read ops:read run:create ops:admin")
+    r = client.post("/ops/demo/reset", headers=admin)
+    assert r.status_code == 200
+    assert r.json()["archived"]["archived"] >= 1                              # 지우지 않고 보관
+    assert len(r.json()["batch"]) == len(customers())                         # 전 고객 조간을 다시 작성
+    runs = client.get("/runs", headers=admin).json()["runs"]
+    assert runs and all(x["status"] != "archived" for x in runs)              # 교정쇄에는 새 조간만(보관분은 숨김)
+    assert client.get("/feed", headers=auth("dawoon")).json()["items"] == []  # 고객 앱 피드는 비어 있다(발송 전이라)
+

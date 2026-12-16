@@ -157,3 +157,30 @@ def test_batch_skips_existing(who):
     assert {r["customer_id"] for r in res} <= {"C003", "C004"}
     again = runner.batch(p, t, ["C003", "C004"])
     assert again == []                                                            # 오늘 이미 만든 고객은 건너뛴다
+
+def test_archive_all_retracts_feed_and_allows_rebatch(who):
+    """시연 초기화(보관 방식): 실행은 지우지 않고 보관, 고객 앱 피드는 발송 취소로 내리고, 아침 배치를 다시 돌릴 수 있다."""
+    import json
+
+    from app.config import settings
+    kim, kt = who("kim.pb")
+    v = runner.start("C002", kim, kt)
+    v = runner.resume(v["run_id"], {"action": "approve"}, kim, kt)
+    park, pt = who("park.comp")
+    v = runner.resume(v["run_id"], {"action": "approve"}, park, pt)
+    assert v["status"] == "published"
+    assert runner.STORE.feed("C002")
+    out = runner.archive_all("choi.ops")
+    assert out["archived"] >= 1 and out["retracted"] >= 1
+    assert runner.STORE.feed("C002") == []                                   # 고객 앱에서는 내려갔다
+    p = settings.state_dir / "retracted.jsonl"
+    reasons = [json.loads(l)["reason"] for l in p.read_text(encoding="utf-8").splitlines()]
+    assert any("시연 초기화" in r for r in reasons)                            # 발송 취소 원장에는 남는다
+    row = runner.STORE.get(v["run_id"])
+    assert row["status"] == "archived" and row["status_label"].startswith("보관")
+    with pytest.raises(runner.RunError) as e:
+        runner.resume(v["run_id"], {"action": "approve"}, kim, kt)
+    assert e.value.status == 409 and "보관" in e.value.desc                  # 보관된 실행은 재개할 수 없다
+    res = runner.batch(*who("choi.ops"), customer_ids=["C002"])
+    assert len(res) == 1 and res[0]["run_id"] != v["run_id"]                 # 보관돼도 배치가 다시 만든다
+

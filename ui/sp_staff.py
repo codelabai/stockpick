@@ -351,6 +351,27 @@ def page_dashboard(page: str) -> None:
         n = len(r.json().get("results", [])) if r.status_code == 200 else -1
         ss.flash = (f"배치 완료 — 새로 작성 {n}건" if n > 0 else "오늘 조간이 이미 모두 작성되어 있어요(07:00 스케줄러 실행분)") if n >= 0 else f"배치 실패 {r.status_code}"
         st.rerun()
+    with st.expander("데모 상태 초기화", icon=":material/delete_forever:"):
+        show("<div class='text-muted text-[.8rem] mb-2'>시연용 초기화 — 오늘 작성된 조간을 <b>보관</b> 처리하고, 고객 앱에 나간 브리핑은 <b>발송 취소</b>로 내립니다. "
+             "원장 기록은 지우지 않습니다. 주입된 장애를 해제한 뒤 아침 배치를 다시 돌려 시연을 처음 상태로 되돌립니다.</div>")
+        ack = st.checkbox("작성된 조간을 보관하고 발송된 브리핑을 내리는 것을 확인했어요", key=f"reset_ack_{ss.get('reset_n', 0)}")
+        if st.button("지금 초기화", key="demo_reset", icon=":material/delete_forever:", disabled=not ack):
+            r = api("POST", "/ops/demo/reset")
+            if r.status_code == 403:
+                ss.need_stepup = True
+                st.rerun()
+            elif r.status_code == 200:
+                a = r.json().get("archived", {})
+                n = len(r.json().get("batch", []))
+                ss.flash = (f"조간 {a.get('archived', 0)}건 보관 · 발송 취소 {a.get('retracted', 0)}건 — 아침 배치 {n}건을 다시 작성했어요")
+                ss["reset_n"] = ss.get("reset_n", 0) + 1  # 새 키의 체크박스 — 확인 표시를 다시 요구
+                st.rerun()
+            else:
+                ss.flash = f"초기화 실패 {r.status_code}"
+                st.rerun()
+        if ss.need_stepup:
+            show(callout("stop", "403 insufficient_scope", "시연 초기화는 로그인 때 받지 않은 ops:admin 권한이 필요해요."))
+            stepup_form("ops:admin", "demoreset")
     a, b = st.columns([0.6, 0.4], gap="medium")
     with a, st.container(key="panel_recent"):
         show(card_head("최근 실행", "fa-clock-rotate-left") + tbl(["실행", "고객", "상태", "재작성", "검사", "소요"], [

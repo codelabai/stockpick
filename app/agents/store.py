@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS feedback (
 );
 """
 STATUS_LABEL = {"running": "작성 중", "pending_pb": "PB 승인 대기", "pending_compliance": "준법 승인 대기", "published": "발송 완료",
-                "rejected": "반려", "failed": "실패", "queued": "대기"}
+                "rejected": "반려", "failed": "실패", "queued": "대기", "archived": "보관 · 시연 초기화"}
 
 
 class Store:
