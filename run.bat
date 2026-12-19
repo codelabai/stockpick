@@ -1,11 +1,11 @@
 @echo off
 rem stockpick: auth server (8041), partner A2A agent (8042), API (8040), UI (8501)
-cd /d %~dp0
+cd /d "%~dp0"
+set PYTHONUTF8=1
 if not exist .venv\Scripts\python.exe (
   echo [setup] creating .venv ...
-  py -3.11 -m venv .venv
-  set PYTHONUTF8=1
-  .venv\Scripts\python -m pip install -r requirements.txt
+  py -3.15 -m venv .venv || exit /b 1
+  .venv\Scripts\python -m pip install -r requirements.txt || exit /b 1
 )
 if not exist eval\report.json .venv\Scripts\python -m eval.run_eval
 start "stockpick AUTH" cmd /k ".venv\Scripts\python -m uvicorn app.security.aserver:app --port 8041"

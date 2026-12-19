@@ -2,7 +2,7 @@
 
 # STOCKPICK Morning — 고객 아침 브리핑 멀티에이전트 플랫폼
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.15.3-3776AB?style=flat-square&logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1.2.25-1C3C3C?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-2.3.0%20·%205%20servers-FF5A36?style=flat-square)
 ![A2A](https://img.shields.io/badge/A2A-1.0%20signed%20card-12B76A?style=flat-square)

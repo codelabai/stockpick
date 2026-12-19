@@ -1,5 +1,6 @@
 """Knowledge Lake: 3층 파이프라인·분류·마스킹·OCR·공시 날짜. (Day024~029, Day095~098)"""
 import re
+from zipfile import ZipFile
 
 from app.lake.runtime import lake
 
@@ -41,9 +42,26 @@ def test_stale_flag():
     assert h["stale"] and h["age_days"] == 41
 
 
+def _assert_raw_matches(expected, generated):
+    """압축 방식이 달라도 파일 목록과 문서 내부 내용은 같아야 한다."""
+    def files(root):
+        return {p.relative_to(root) for p in root.rglob("*") if p.is_file()}
+
+    paths = files(expected)
+    assert paths == files(generated)
+    for path in sorted(paths):
+        left, right = expected / path, generated / path
+        if path.suffix.lower() not in {".docx", ".xlsx", ".pptx", ".hwpx"}:
+            assert left.read_bytes() == right.read_bytes(), path
+            continue
+        with ZipFile(left) as a, ZipFile(right) as b:
+            assert a.namelist() == b.namelist(), path
+            for x, y in zip(a.infolist(), b.infolist(), strict=True):
+                assert a.read(x) == b.read(y), (path, x.filename)
+
+
 def test_committed_raw_matches_generator(tmp_path):
     import datetime as dt
-    import hashlib
     import importlib.util
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent / "data"
@@ -51,7 +69,4 @@ def test_committed_raw_matches_generator(tmp_path):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     mod.generate(dt.date(2027, 6, 15), tmp_path)
-    for f in (root / "raw").rglob("*"):
-        if f.is_file():
-            g = tmp_path / "raw" / f.relative_to(root / "raw")
-            assert hashlib.sha256(f.read_bytes()).hexdigest() == hashlib.sha256(g.read_bytes()).hexdigest(), f.name
+    _assert_raw_matches(root / "raw", tmp_path / "raw")
